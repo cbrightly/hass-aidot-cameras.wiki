@@ -1,0 +1,50 @@
+# Supported devices
+
+| Type | Confirmed models | Entities / features |
+|---|---|---|
+| **Wi-Fi light** | Any AiDot / Leedarson RGB, RGBW, CCT, or dimmable-white bulb | `light` — on/off, brightness, color, color temperature |
+| **IPC camera** | M3 Pro (LK.IPC.A000088), PTZ model (LK.IPC.A001064) | See camera entities below |
+| **Gateway / hub** | AiDot Smart Home Hub (G152US, Mini Hub) | Appears as a device; no standalone entities |
+
+Any AiDot or Leedarson device not listed here should still work — the table
+reflects only what has been **explicitly confirmed**. If you have a working model
+that isn't listed, please [open an issue](https://github.com/cbrightly/hass-aidot-cameras/issues)
+so it can be added.
+
+## Camera entities
+
+| Entity | Description | Default |
+|---|---|---|
+| `camera` | Live WebRTC stream and snapshots | Enabled |
+| `event.motion` | Fires on motion or person detection (`motion` / `person` event types) | Enabled |
+| `binary_sensor.occupancy` | True while the most recent motion event is recent | Enabled |
+| `sensor.battery` | Battery percentage (battery-powered models) | Disabled |
+| `sensor.sd_card_status` | SD card health | Disabled |
+| `switch.motion_detection` | Enable / disable motion detection | Enabled |
+| `switch.status_led` | Camera status LED | Enabled |
+| `switch.microphone` | Microphone on/off | Enabled |
+| `switch.floodlight` | White floodlight (models with one) | Enabled |
+| `switch.siren` | Siren on/off | Enabled |
+| `switch.ir_light` | IR emitter on/off | Enabled |
+| `switch.ptz_tracking` | Auto-tracking toggle (PTZ models) | Enabled |
+| `number.motion_sensitivity` | Motion sensitivity 1–10 | Enabled |
+| `number.speaker_volume` | Speaker volume 0–100 | Enabled |
+| `select.night_vision` | Auto / on / off | Enabled |
+| `select.resolution` | HD / SD (see [Resolution](Resolution)) | Enabled |
+| PTZ buttons | Move up/down/left/right, stop, zoom in/out | Disabled |
+
+> Entities marked **Disabled** are created but not enabled by default. Enable
+> them from the device page if you need them (e.g. `sensor.battery` on a
+> battery model, or the PTZ buttons on a pan/tilt camera).
+
+## Data updates
+
+- **Lights** — state is pushed over TCP and arrives almost instantly; there is no
+  polling interval.
+- **Camera attributes** (battery, SD card status, occupancy, motion-detection
+  state, night-vision mode, IR state) — refreshed from the AiDot cloud every
+  **5 minutes**.
+- **Device list** (to detect newly added / removed devices without a restart) —
+  refreshed every **6 hours**.
+- **Motion events** — delivered continuously via cloud MQTT, typically within a
+  few seconds of the camera detecting movement.

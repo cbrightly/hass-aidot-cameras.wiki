@@ -1,0 +1,49 @@
+# FAQ
+
+**Is this the official AiDot integration?**
+No. It is a community-maintained, camera-capable fork of the upstream
+[AiDot-Development-Team/hass-AiDot](https://github.com/AiDot-Development-Team/hass-AiDot)
+(which is lights-only). It is not affiliated with or endorsed by AiDot or
+Leedarson.
+
+**What's the difference between this fork and upstream?**
+Upstream supports lights only. This fork adds full **camera** support — WebRTC
+live streaming, motion/person events, two-way audio, PTZ, cloud-recording
+playback, and the camera control entities.
+
+**Do I need go2rtc?**
+For sub-second browser playback, yes. It ships with Home Assistant OS / Container
+and is bundled with Home Assistant 2026. Without it, cameras still stream but fall
+back to higher-latency HLS. Lights need neither go2rtc nor ffmpeg. See
+[Installation](Installation).
+
+**Why does the first view of a camera take so long?**
+A cold (idle) camera runs a proprietary handshake before video appears — ~15–25 s
+for mains cameras, ~25–70 s for battery models. After that, views are
+near-instant over WebRTC. See [Cameras](Cameras#connection-timing-cold-start).
+
+**Why can't Home Assistant connect while the AiDot app is open?**
+Each camera serves only **one live session at a time**. Close the live view in
+the app first. Snapshots and recorded clips are unaffected.
+
+**The HD/SD toggle does nothing — is it broken?**
+Probably not. Some models (e.g. the M3 Pro / A000088) stream a single fixed
+resolution and ignore the toggle. See [Resolution](Resolution).
+
+**My PTZ buttons / battery sensor are missing.**
+Some entities are **disabled by default** (PTZ buttons, `sensor.battery`,
+`sensor.sd_card_status`). Enable them from the device page. See
+[Supported devices](Supported-devices#camera-entities).
+
+**Why don't I see recorded clips in the Media panel?**
+Cloud recordings require an **active AiDot cloud storage subscription** on the
+camera. See [Cloud recordings](Cloud-recordings).
+
+**Can I use a device that isn't in the supported list?**
+Most likely yes — the list reflects only what's been explicitly confirmed. If a
+device works (or doesn't), please
+[open an issue](https://github.com/cbrightly/hass-aidot-cameras/issues) so the
+list can be updated.
+
+**Where do I report a bug or request a feature?**
+On the [issue tracker](https://github.com/cbrightly/hass-aidot-cameras/issues).
