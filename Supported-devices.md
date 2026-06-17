@@ -22,9 +22,9 @@ so it can be added.
 | `sensor.sd_card_status` | SD card health | Disabled |
 | `switch.motion_detection` | Enable / disable motion detection | Enabled |
 | `switch.status_led` | Camera status LED | Enabled |
-| `switch.microphone` | Microphone on/off | Enabled |
-| `switch.floodlight` | White floodlight (models with one) | Enabled |
-| `switch.siren` | Siren on/off | Enabled |
+| `switch.microphone` | **Microphone (audio privacy)** — OFF disables ALL camera audio (recordings + two-way talk), camera-wide | Enabled |
+| `light.<camera>_floodlight` | White floodlight/spotlight (models with one) — a **light** entity (config), off the switch domain | Enabled |
+| `siren.<camera>_siren` | Siren — a **siren** entity (config), off the switch domain | Enabled |
 | `switch.ir_light` | IR emitter on/off | Enabled |
 | `switch.ptz_tracking` | Auto-tracking toggle (PTZ models) | Enabled |
 | `number.motion_sensitivity` | Motion sensitivity 1–10 | Enabled |

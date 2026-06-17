@@ -58,14 +58,14 @@ actions:
   - condition: template
     value_template: >
       {{ trigger.event.data.new_state.attributes.event_type == 'person' }}
-  - action: switch.turn_on
+  - action: light.turn_on
     target:
-      entity_id: switch.backyard_floodlight
+      entity_id: light.backyard_floodlight
   - delay:
       seconds: 60
-  - action: switch.turn_off
+  - action: light.turn_off
     target:
-      entity_id: switch.backyard_floodlight
+      entity_id: light.backyard_floodlight
 ```
 
 ## PTZ preset patrol
