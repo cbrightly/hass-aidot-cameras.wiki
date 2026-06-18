@@ -6,19 +6,20 @@ most users never need to change them.**
 
 | Option | Default | What it does |
 |---|---|---|
-| **Fast connect (LAN-direct)** | On | Skips the relay/handshake waits so a camera on the local network starts in ~1 s instead of ~5 s. Turn off only if a camera is reachable from the Home Assistant host solely over the internet or through strict NAT (this mode uses no TURN relay). |
+| **Connection mode** | Relay (recommended) | How cameras connect. **Relay** keeps the cloud relay available and lets the connection pick the best path — what the official app does, so it works on every network: same-LAN, a separate camera VLAN, or remote/strict-NAT. **LAN-direct** skips the relay for a faster (~1 s vs ~3–4 s) start, but a camera that is *not* on the same network as Home Assistant can't connect — choose it only if all cameras share the HA LAN. |
 | **Mains camera warm-hold (seconds)** | 120 | How long a mains-powered camera's live session is kept warm after the last viewer leaves, so re-opening it is instant instead of paying the full cold-start handshake. `0` keeps it warm forever. Each warm camera holds a concurrent-stream slot and keeps decrypting, so keep the total within the stream cap (3). Battery cameras ignore this and warm on motion instead, to preserve battery. |
-| **SDES camera audio (experimental)** | Off | Includes audio in SDES camera streams (PCMA transcoded to AAC). Off by default because battery and weak-signal cameras send audio too sparsely, which stalls the stream. Enable only for mains-powered cameras with a reliable connection. |
+| **SDES camera audio** | On | Includes audio in SDES (battery) camera streams, matching the official app. On by default: the stream feeds the audio encoder a continuous silence base so audio from battery cameras plays smoothly. Turn off only if you don't want camera audio. |
 | **SDES fast connect (faster signaling)** | On | Matches the app (never waits for livePlayResp): SDES/battery cameras start ~4.5 s sooner. PTZ (A001064) auto-excluded. Turn off for a specific camera if its live view ever drops to a snapshot. |
 | **Local camera control** | Off | Routes camera *settings* writes (LED, motion detection, night vision, sensitivity, volume, PTZ tracking) over the LAN instead of the cloud, for eligible mains-powered cameras, with automatic cloud fallback. Does not affect video. Battery cameras are skipped automatically. Takes effect after a restart. |
 | **Camera stream port base** | 18600 | Base local port used to serve camera streams to Home Assistant / go2rtc (each camera uses `base`..`base+399`). Change only if it conflicts with another service. |
 
 ## Choosing settings for your setup
 
-- **All cameras on the same LAN as Home Assistant** → leave **Fast connect** on
-  (the default).
-- **A camera reachable only over the internet / strict NAT** → turn **Fast
-  connect** off for reliable relayed connections.
+- **All cameras on the same LAN as Home Assistant** → the default **Connection
+  mode: Relay** works everywhere; switch to **LAN-direct** if you want the
+  fastest on-LAN start.
+- **A camera on another network / VLAN / behind strict NAT** → keep **Connection
+  mode: Relay** (the default) so it connects reliably through the cloud relay.
 - **You re-open the same mains camera often** → the default 120 s **warm-hold**
   keeps it instant; raise it, or set `0` to keep it warm permanently (watch the
   3-stream cap).
