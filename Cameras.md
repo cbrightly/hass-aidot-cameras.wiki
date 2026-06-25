@@ -24,7 +24,7 @@ appears:
 
 | Camera type | First-view delay |
 |---|---|
-| Mains-powered | ~15–25 s |
+| Mains-powered | ~15–21 s |
 | Battery (L2) models | ~25–70 s |
 
 Once connected, the WebRTC stream is sub-second. **Subsequent views — and views
@@ -32,7 +32,7 @@ pre-warmed by a recent motion event — are near-instant.**
 
 ### Keeping cameras warm
 
-- **Mains cameras**: the **warm-hold** option (default 120 s) keeps a recently
+- **Mains cameras**: the **warm-hold** option (default 300 s / 5 min) keeps a recently
   viewed camera's session alive after the last viewer leaves, so re-opening it is
   instant. Set it in [Configuration options](Configuration-options).
 - **Battery cameras**: warm-hold is ignored to preserve battery; they instead

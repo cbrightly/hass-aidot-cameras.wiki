@@ -7,7 +7,7 @@ most users never need to change them.**
 | Option | Default | What it does |
 |---|---|---|
 | **Connection mode** | Relay (recommended) | How cameras connect. **Relay** keeps the cloud relay available and lets the connection pick the best path — what the official app does, so it works on every network: same-LAN, a separate camera VLAN, or remote/strict-NAT. **LAN-direct** skips the relay for a faster (~1 s vs ~3–4 s) start, but a camera that is *not* on the same network as Home Assistant can't connect — choose it only if all cameras share the HA LAN. |
-| **Mains camera warm-hold (seconds)** | 120 | How long a mains-powered camera's live session is kept warm after the last viewer leaves, so re-opening it is instant instead of paying the full cold-start handshake. `0` keeps it warm forever. Each warm camera holds a concurrent-stream slot and keeps decrypting, so keep the total within the stream cap (3). Battery cameras ignore this and warm on motion instead, to preserve battery. |
+| **Mains camera warm-hold (seconds)** | 300 | How long a mains-powered camera's live session is kept warm after the last viewer leaves, so re-opening it is instant instead of paying the full cold-start handshake. Default 5 min covers the common "glance, step away, glance again" pattern. `0` keeps it warm forever. Each warm camera holds a concurrent-stream slot and keeps decrypting, so keep the total within the stream cap (3). Battery cameras ignore this and warm on motion instead, to preserve battery. |
 | **SDES camera audio** | On | Includes audio in SDES (battery) camera streams, matching the official app. On by default: the stream feeds the audio encoder a continuous silence base so audio from battery cameras plays smoothly. Turn off only if you don't want camera audio. |
 | **Camera audio gain (dB)** | -8 | Volume trim for SDES camera audio. The camera microphone runs hot, so the default tames it. Raise toward `0` (or positive) if audio is too quiet; lower if it clips. |
 | **SDES fast connect (faster signaling)** | On | Matches the app (never waits for livePlayResp): SDES/battery cameras start ~4.5 s sooner. PTZ (A001064) auto-excluded. Turn off for a specific camera if its live view ever drops to a snapshot. |
@@ -21,9 +21,9 @@ most users never need to change them.**
   fastest on-LAN start.
 - **A camera on another network / VLAN / behind strict NAT** → keep **Connection
   mode: Relay** (the default) so it connects reliably through the cloud relay.
-- **You re-open the same mains camera often** → the default 120 s **warm-hold**
-  keeps it instant; raise it, or set `0` to keep it warm permanently (watch the
-  3-stream cap).
+- **You re-open the same mains camera often** → the default 300 s (5 min)
+  **warm-hold** keeps it instant; raise it, or set `0` to keep it warm
+  permanently (watch the 3-stream cap).
 - **You have more than ~3 cameras** → keep warm-hold modest so warm sessions
   don't use up the concurrent-stream slots.
 - **You want camera setting changes to stay on the LAN** → enable **Local camera

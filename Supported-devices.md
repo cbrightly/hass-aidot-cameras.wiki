@@ -20,6 +20,7 @@ so it can be added.
 | `binary_sensor.occupancy` | True while the most recent motion event is recent | Enabled |
 | `sensor.battery` | Battery percentage (battery-powered models) | Disabled |
 | `sensor.sd_card_status` | SD card health | Disabled |
+| `sensor.wifi_rssi` | Camera Wi-Fi signal strength (dBm) — handy for diagnosing a buffering/jittery camera | Disabled |
 | `switch.motion_detection` | Enable / disable motion detection | Enabled |
 | `switch.status_led` | Camera status LED | Enabled |
 | `switch.microphone` | **Microphone (audio privacy)** — OFF disables ALL camera audio (recordings + two-way talk), camera-wide | Enabled |
