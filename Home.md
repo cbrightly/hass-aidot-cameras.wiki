@@ -29,6 +29,7 @@ library, which this integration installs automatically.
 | Tune behaviour (fast-connect, warm-hold, local control) | **[Configuration options](Configuration-options)** |
 | Know which devices work | **[Supported devices](Supported-devices)** |
 | Understand camera streaming | **[Cameras overview](Cameras)** |
+| Get the fastest live view on a dashboard | **[Dashboard cards](Dashboard-cards)** |
 | Move a pan/tilt camera | **[PTZ control](PTZ-control)** |
 | Talk through the camera | **[Two-way audio](Two-way-audio)** |
 | Browse recorded clips in HA | **[Cloud recordings](Cloud-recordings)** |

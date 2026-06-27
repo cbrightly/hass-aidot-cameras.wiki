@@ -8,6 +8,7 @@
 
 **Cameras**
 - [Cameras overview](Cameras)
+- [Dashboard cards](Dashboard-cards)
 - [PTZ control](PTZ-control)
 - [Two-way audio](Two-way-audio)
 - [Resolution (HD / SD)](Resolution)
