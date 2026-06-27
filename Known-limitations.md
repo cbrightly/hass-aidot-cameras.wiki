@@ -22,7 +22,7 @@
   cameras are probabilistic per attempt; the integration retries silently, so a
   brief delay before a stream loads is normal.
 - **First view of an idle camera has a connection delay.** The proprietary
-  handshake runs before video appears — roughly 15–25 s for mains cameras and
+  handshake runs before video appears — roughly 15–21 s for mains cameras and
   25–70 s for battery (L2) models. Once connected the stream is sub-second over
   go2rtc WebRTC; subsequent and motion-pre-warmed views are near-instant. The
   mains warm-hold option keeps recently-viewed mains cameras instant. See

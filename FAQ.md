@@ -18,7 +18,7 @@ back to higher-latency HLS. Lights need neither go2rtc nor ffmpeg. See
 [Installation](Installation).
 
 **Why does the first view of a camera take so long?**
-A cold (idle) camera runs a proprietary handshake before video appears — ~15–25 s
+A cold (idle) camera runs a proprietary handshake before video appears — ~15–21 s
 for mains cameras, ~25–70 s for battery models. After that, views are
 near-instant over WebRTC. See [Cameras](Cameras#connection-timing-cold-start).
 
