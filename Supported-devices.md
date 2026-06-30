@@ -3,7 +3,7 @@
 | Type | Confirmed models | Entities / features |
 |---|---|---|
 | **Wi-Fi light** | Any AiDot / Leedarson RGB, RGBW, CCT, or dimmable-white bulb | `light` — on/off, brightness, color, color temperature |
-| **IPC camera** | M3 Pro (LK.IPC.A000088), PTZ model (LK.IPC.A001064) | See camera entities below |
+| **IPC camera** | M3 Pro (LK.IPC.A000088), L2 battery (LK.IPC.A001513), PTZ model (LK.IPC.A001064) | See camera entities below |
 | **Gateway / hub** | AiDot Smart Home Hub (G152US, Mini Hub) | Appears as a device; no standalone entities |
 
 Any AiDot or Leedarson device not listed here should still work — the table
