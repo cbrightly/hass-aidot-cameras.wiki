@@ -3,6 +3,37 @@
 Quick fixes for the most common problems. See also [Known limitations](Known-limitations)
 and the [FAQ](FAQ).
 
+## Setup fails on Home Assistant 2026.7: "Requirements for aidot not found"
+
+If the log shows:
+
+```
+Setup failed for custom integration 'aidot': Requirements for aidot not found:
+['python-aidot-cameras[webrtc]>=...'].
+```
+
+this is a **temporary upstream dependency conflict, not a fault of the
+integration**, and it affects every `aiortc`-based WebRTC integration the same way.
+
+**Why:** Home Assistant 2026.7 pins PyAV to `av==17`. The WebRTC engine the library
+depends on, [`aiortc`](https://pypi.org/project/aiortc/), currently requires
+`av<17` (true of every released aiortc, including the latest). Because HA forces
+`av==17` when it installs the integration's requirements, and aiortc refuses
+`av>=17`, the dependency set is unsatisfiable and HA reports it as "not found."
+No release of this integration can override HA's pin.
+
+**What to do:**
+
+- **Stay on, or roll back to, Home Assistant 2026.6.x** (it pins `av 16`) — the
+  integration installs and streams normally there. This is the immediate fix if
+  you need cameras working now.
+- **Or remain on 2026.7 and wait** for `aiortc` to add av-17 support. The
+  integration's requirement will pick it up automatically once it's released, and
+  a patch release will follow.
+
+Tracking upstream: [aiortc/aiortc#1371](https://github.com/aiortc/aiortc/issues/1371).
+(Confirm your version under **Settings → About**; 2026.6.x and earlier are unaffected.)
+
 ## Camera stream won't load in the browser
 
 go2rtc must be running. Go to **Settings → Add-ons → go2rtc** and confirm it is
