@@ -12,27 +12,20 @@ Setup failed for custom integration 'aidot': Requirements for aidot not found:
 ['python-aidot-cameras[webrtc]>=...'].
 ```
 
-this is a **temporary upstream dependency conflict, not a fault of the
-integration**, and it affects every `aiortc`-based WebRTC integration the same way.
+**this is fixed** as of **`python-aidot-cameras` 0.10.3**. Update the AiDot
+integration and restart Home Assistant.
 
-**Why:** Home Assistant 2026.7 pins PyAV to `av==17`. The WebRTC engine the library
-depends on, [`aiortc`](https://pypi.org/project/aiortc/), currently requires
-`av<17` (true of every released aiortc, including the latest). Because HA forces
-`av==17` when it installs the integration's requirements, and aiortc refuses
-`av>=17`, the dependency set is unsatisfiable and HA reports it as "not found."
-No release of this integration can override HA's pin.
+**Background:** HA 2026.7 pins PyAV to `av==17`, while stock
+[`aiortc`](https://pypi.org/project/aiortc/) (the WebRTC engine) capped `av<17`,
+so the streaming dependency was unsatisfiable and HA reported it as "not found."
+As of library **0.10.3**, aiortc is vendored with the PyAV ceiling widened —
+aiortc runs unchanged on av 17 — so the integration installs normally on HA
+2026.7. **No HA downgrade needed.**
 
-**What to do:**
-
-- **Stay on, or roll back to, Home Assistant 2026.6.x** (it pins `av 16`) — the
-  integration installs and streams normally there. This is the immediate fix if
-  you need cameras working now.
-- **Or remain on 2026.7 and wait** for `aiortc` to add av-17 support. The
-  integration's requirement will pick it up automatically once it's released, and
-  a patch release will follow.
-
-Tracking upstream: [aiortc/aiortc#1371](https://github.com/aiortc/aiortc/issues/1371).
-(Confirm your version under **Settings → About**; 2026.6.x and earlier are unaffected.)
+**If you still see it:** update the AiDot integration in HACS and restart Home
+Assistant. If HACS shows no update, the fix rides the library floor (`>=0.10.3`);
+restarting HA re-resolves the requirement and pulls it. Confirm your HA version
+under **Settings → About**.
 
 ## Camera stream won't load in the browser
 
