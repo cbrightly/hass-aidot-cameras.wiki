@@ -23,9 +23,9 @@ aiortc runs unchanged on av 17 — so the integration installs normally on HA
 2026.7. **No HA downgrade needed.**
 
 **If you still see it:** update the AiDot integration in HACS and restart Home
-Assistant. If HACS shows no update, the fix rides the library floor (`>=0.10.3`);
-restarting HA re-resolves the requirement and pulls it. Confirm your HA version
-under **Settings → About**.
+Assistant. If HACS shows no update, the fix rides the library floor (currently
+`>=0.11.2`); restarting HA re-resolves the requirement and pulls it. Confirm your
+HA version under **Settings → About**.
 
 ## Camera stream won't load in the browser
 

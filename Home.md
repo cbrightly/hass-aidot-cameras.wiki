@@ -26,7 +26,7 @@ library, which this integration installs automatically.
 | If you want to… | Go to |
 |---|---|
 | Install the integration | **[Installation](Installation)** |
-| Tune behaviour (fast-connect, warm-hold, local control) | **[Configuration options](Configuration-options)** |
+| Tune behaviour (connection mode, warm-hold, local control) | **[Configuration options](Configuration-options)** |
 | Know which devices work | **[Supported devices](Supported-devices)** |
 | Understand camera streaming | **[Cameras overview](Cameras)** |
 | Get the fastest live view on a dashboard | **[Dashboard cards](Dashboard-cards)** |
