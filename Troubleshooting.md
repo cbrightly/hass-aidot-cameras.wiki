@@ -63,14 +63,25 @@ AiDot mobile app to confirm the camera's cloud plan is active. See
 ## Motion events are not firing
 
 1. Check that `switch.motion_detection` is **on** for the camera.
-2. If it is on, cloud MQTT delivery can occasionally lag — wait up to ~30 s.
-3. If events consistently never arrive, **reload** the integration from
-   **Settings → Devices & Services → AiDot**.
+2. Motion is cloud-**polled** (~30 s), not pushed, so a new event can take up to
+   ~30 s to appear — this is normal.
+3. **Update to 2.8.5 or later.** Earlier versions reloaded the integration on
+   every account-token refresh, which re-primed the motion poll and dropped any
+   event that landed just after — so motion (and occupancy) could look stuck.
+4. If events consistently never arrive, **reload** the integration: the
+   **Reload** button on the AiDot device, the entry's `...` menu, or **Settings →
+   Devices & Services → AiDot**.
 
 ## Authentication error / integration keeps reloading
 
-Your AiDot credentials have likely expired or changed. Go to **Settings →
-Devices & Services → AiDot → Reconfigure** and re-enter your credentials.
+**As of 2.8.5** the integration no longer reloads itself on every account-token
+refresh — that self-reload was the usual cause of "keeps reloading" and of
+motion/occupancy dropping out, so update to the latest first.
+
+If it still reloads, your AiDot credentials have likely expired or changed: go to
+**Settings → Devices & Services → AiDot → Reconfigure** and re-enter them. To
+reload on demand, use the **Reload** button on the AiDot device or the entry's
+`...` menu.
 
 ## LAN control is not attaching to cameras
 
