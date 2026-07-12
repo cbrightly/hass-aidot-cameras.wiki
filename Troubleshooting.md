@@ -33,6 +33,25 @@ go2rtc must be running. Go to **Settings → Add-ons → go2rtc** and confirm it
 started. On Home Assistant OS and Container it ships pre-installed; if you run
 **Core** or **Supervised** you may need to install it separately.
 
+## Camera connects but the picture stays blank (no video)
+
+Some SDES cameras — the battery **L2** models and the **PTZ (A001064)** — finish
+the connection handshake but never send video, so the view times out on a blank
+picture. This is **NO_MEDIA**: the camera's encrypted media can't get back to
+Home Assistant, almost always because the camera can't reach HA directly and its
+media isn't traversing the cloud relay — common when the camera sits on a
+separate VLAN or behind AP/client isolation.
+
+- If the camera **shares the Home Assistant LAN**, set **Connection mode** to
+  **LAN-direct** (Settings → Devices & Services → AiDot → Configure) to bypass
+  the relay.
+- If it **can't** share the LAN, this is a camera/network limitation rather than
+  an integration bug — the relay path simply isn't carrying the media.
+
+The repeated `ffmpeg SDES stderr` warnings this wrote to the log on every retry
+are quieted as of **2.8.9** (they now log at debug); a genuine ffmpeg error still
+warns.
+
 ## Stream is slow / buffers like HLS instead of WebRTC
 
 Live view is served over **go2rtc WebRTC** (sub-second) whenever go2rtc is
