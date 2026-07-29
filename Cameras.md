@@ -32,19 +32,21 @@ pre-warmed by a recent motion event — are near-instant.**
 
 ### Keeping cameras warm
 
-- **Mains cameras**: the **warm-hold** option (default 300 s / 5 min) keeps a recently
-  viewed camera's session alive after the last viewer leaves, so re-opening it is
-  instant. Set it in [Configuration options](Configuration-options).
+- **Mains cameras**: the **warm-hold** option (default `0` = always warm) keeps
+  the session alive so opening the camera is always instant. Set a positive
+  window in [Configuration options](Configuration-options) to let unwatched
+  cameras go dormant instead.
 - **Battery cameras**: warm-hold is ignored to preserve battery; they instead
   warm up on **motion**, so a stream opened shortly after a motion event
   connects quickly.
 
-## The 3-stream limit
+## The stream cap
 
-The integration serves at most **3 concurrent camera streams**. A **warm**
-camera counts against that cap while it is held, so a long warm-hold across
-several cameras can crowd out new streams. If you run several cameras, keep
-warm-hold modest.
+The concurrent-stream cap sizes itself to your camera count automatically, so
+every camera - warm or cold - can stream at once. Set the
+`AIDOT_MAX_CONCURRENT_STREAMS` environment variable to impose a hard ceiling;
+warm cameras count against it while held. The practical limit on a small host
+is CPU: each live mains camera decrypts its stream in-process.
 
 ## One live viewer per camera (app contention)
 

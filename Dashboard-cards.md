@@ -83,14 +83,13 @@ dimensions:
 
 ## Host-resource note for big live walls
 
-Mains **A000088** cameras stream by decrypting in-process and each holds one of a
-small number of concurrent serve slots (**3** by default; raise with the
-`AIDOT_MAX_CONCURRENT_STREAMS` environment variable). Battery/SDES cameras don't
-use a slot. So up to three A000088 cameras can be live at once out of the box; add
-more A000088 cameras to a single all-live dashboard and the extra tiles queue
-until a slot frees. Most fleets mix models and never hit this. See
-[Cameras overview](Cameras#the-3-stream-limit) for how the cap interacts with
-warm-hold.
+Mains **A000088** cameras stream by decrypting in-process. The concurrent serve
+cap sizes itself to your camera count automatically (set the
+`AIDOT_MAX_CONCURRENT_STREAMS` environment variable to impose a hard ceiling),
+so a big all-live wall streams every tile out of the box. The practical limit is
+host CPU - each live A000088 costs a decrypt pipeline. Battery/SDES cameras
+don't use a slot. See [Cameras overview](Cameras#the-stream-cap) for how the cap
+interacts with warm-hold.
 
 ## See also
 

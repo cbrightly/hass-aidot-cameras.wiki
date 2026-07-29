@@ -16,8 +16,9 @@
 - **Battery cameras skip local control.** The optional LAN-direct discovery uses a
   UDP subnet sweep that battery cameras do not respond to, so they fall back to
   cloud-only control even when local control is enabled.
-- **Motion event delivery can lag.** Cloud MQTT delivery is typically within a few
-  seconds but can lag up to ~30 seconds depending on cloud conditions.
+- **Motion event delivery can lag.** Motion is cloud-polled roughly every 30
+  seconds, so an event can arrive up to ~30 seconds after the camera detects
+  movement.
 - **DTLS camera connections are retried automatically.** Connections to DTLS-mode
   cameras are probabilistic per attempt; the integration retries silently, so a
   brief delay before a stream loads is normal.

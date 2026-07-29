@@ -48,5 +48,4 @@ so it can be added.
   **5 minutes**.
 - **Device list** (to detect newly added / removed devices without a restart) —
   refreshed every **6 hours**.
-- **Motion events** — delivered continuously via cloud MQTT, typically within a
-  few seconds of the camera detecting movement.
+- **Motion events** - cloud-polled roughly every **30 seconds**.

@@ -24,7 +24,7 @@ aiortc runs unchanged on av 17 — so the integration installs normally on HA
 
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, the fix rides the library floor (currently
-`>=0.11.2`); restarting HA re-resolves the requirement and pulls it. Confirm your
+`>=0.12.14`); restarting HA re-resolves the requirement and pulls it. Confirm your
 HA version under **Settings → About**.
 
 ## Camera stream won't load in the browser
@@ -35,7 +35,12 @@ started. On Home Assistant OS and Container it ships pre-installed; if you run
 
 ## Camera connects but the picture stays blank (no video)
 
-Some SDES cameras — the battery **L2** models and the **PTZ (A001064)** — finish
+**Mains (A000088 / M3 Pro) cameras:** a bug fixed in **2.9.14** (library
+0.12.14) made every DTLS camera go dark whenever a positive warm-hold window
+was configured - the serve was torn down and respawned forever. If a mains
+camera shows a blank picture, update to 2.9.14 or later first.
+
+**SDES cameras on isolated networks:** some SDES cameras — the battery **L2** models and the **PTZ (A001064)** — finish
 the connection handshake but never send video, so the view times out on a blank
 picture. This is **NO_MEDIA**: the camera's encrypted media can't get back to
 Home Assistant, almost always because the camera can't reach HA directly and its

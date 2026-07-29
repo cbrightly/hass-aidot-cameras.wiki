@@ -7,7 +7,8 @@ most users never need to change them.**
 | Option | Default | What it does |
 |---|---|---|
 | **Connection mode** | Relay (recommended) | How cameras connect. **Relay** keeps the cloud relay available and lets the connection pick the best path - what the official app does, so it works on every network: same-LAN, a separate camera VLAN, or remote/strict-NAT. **LAN-direct** skips the relay for a faster (~1 s vs ~3-4 s) start, but a camera that is *not* on the same network as Home Assistant can't connect - choose it only if all cameras share the HA LAN. |
-| **Mains camera warm-hold (seconds)** | 300 | How long a mains-powered camera's live session is kept warm after the last viewer leaves, so re-opening it is instant instead of paying the full cold-start handshake. Default 5 min covers the common "glance, step away, glance again" pattern. `0` keeps it warm forever. Each warm camera holds a concurrent-stream slot and keeps decrypting, so keep the total within the stream cap (3). Battery cameras ignore this and warm on motion instead, to preserve battery. |
+| **Mains camera warm-hold (seconds)** | 0 (always warm) | How long a mains-powered camera's live session is kept warm after the last viewer leaves, so re-opening it is instant instead of paying the full cold-start handshake. The default `0` keeps it warm forever - views are instant around the clock. Set a positive window (for example `300` = 5 min) to let unwatched cameras go dormant; a dormant camera reconnects on view in roughly 15-22 s. Each warm camera keeps decrypting, which costs host CPU. Battery cameras ignore this and warm on motion instead, to preserve battery. |
+| **Warm camera sessions at startup** | On | Opens a session on every mains camera in the background at startup (staggered so the handshakes don't collide), so the first view after a restart is instant instead of paying the 15-20 s cold start. Battery cameras are excluded. |
 | **SDES camera audio** | On | Includes audio in SDES (battery) camera streams, matching the official app. On by default: the stream feeds the audio encoder a continuous silence base so audio from battery cameras plays smoothly. Turn off only if you don't want camera audio. |
 | **Camera audio gain (dB)** | -8 | Volume trim for SDES camera audio. The camera microphone runs hot, so the default tames it. Raise toward `0` (or positive) if audio is too quiet; lower if it clips. |
 | **SDES serve mode: push into go2rtc** | On | Publishes SDES (battery) camera streams into go2rtc instead of the legacy pull serve, which can jam under Home Assistant when go2rtc's pull races the camera's 25-70 s cold start. Push avoids that and is recommended. In push mode the session stays warm until stopped (there is no no-viewer idle release), so it's ideal for powered cameras; turn it off for battery-only SDES cameras if standby drain matters more than view latency. |
@@ -23,16 +24,18 @@ most users never need to change them.**
   fastest on-LAN start.
 - **A camera on another network / VLAN / behind strict NAT** → keep **Connection
   mode: Relay** (the default) so it connects reliably through the cloud relay.
-- **You re-open the same mains camera often** → the default 300 s (5 min)
-  **warm-hold** keeps it instant; raise it, or set `0` to keep it warm
-  permanently (watch the 3-stream cap).
-- **You have more than ~3 cameras** → keep warm-hold modest so warm sessions
-  don't use up the concurrent-stream slots.
+- **You want mains cameras instant at all times** -> keep the default
+  **warm-hold** of `0` (always warm).
+- **You prefer unwatched cameras to rest** -> set a positive warm-hold (for
+  example `300`) and they go dormant after that window, reconnecting on view.
+- **You run many cameras on a lean host** -> each warm camera keeps
+  decrypting, so consider a positive warm-hold to shed idle CPU load.
 - **You want camera setting changes to stay on the LAN** → enable **Local camera
   control** (mains cameras only) and restart Home Assistant.
 
-> The concurrent-stream cap is **3**. A "warm" camera counts against it, so a
-> long warm-hold across several cameras can crowd out new streams.
+> The concurrent-stream cap sizes itself to your camera count automatically
+> (override with the `AIDOT_MAX_CONCURRENT_STREAMS` environment variable), so
+> warm cameras no longer crowd out live views.
 
 See also: [Cameras overview](Cameras) for how cold-start, warm-hold and the
 stream cap interact.
