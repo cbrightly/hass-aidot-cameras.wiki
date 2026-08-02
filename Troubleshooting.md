@@ -24,7 +24,7 @@ aiortc runs unchanged on av 17 — so the integration installs normally on HA
 
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, the fix rides the library floor (currently
-`>=0.12.14`); restarting HA re-resolves the requirement and pulls it. Confirm your
+`>=0.13.2`); restarting HA re-resolves the requirement and pulls it. Confirm your
 HA version under **Settings → About**.
 
 ## Camera stream won't load in the browser
@@ -56,6 +56,66 @@ separate VLAN or behind AP/client isolation.
 The repeated `ffmpeg SDES stderr` warnings this wrote to the log on every retry
 are quieted as of **2.8.9** (they now log at debug); a genuine ffmpeg error still
 warns.
+
+## Every device shows as disconnected / offline
+
+Fixed in **2.9.19** (library floor `>=0.13.0`). Update and restart.
+
+The LAN-session check compared a private attribute against an enum that exists in
+only one version of the underlying device library. On the newer version - the one
+Home Assistant core's own AiDot integration requires - neither is present, so the
+check answered "not connected" forever and every device looked permanently
+offline. Nothing raised an error, which is why there was nothing in the log to go
+on.
+
+## Battery camera drains fast, and its first live view fails until you refresh
+
+Fixed in **2.9.21** (library `0.13.1`). Update and restart.
+
+A battery camera used to be kept in a permanent keepalive: the integration could
+not tell whether anyone was actually watching, and "unknown" never released. So
+the camera was renewed around the clock against a live view nobody had open -
+draining it, and leaving it parked in a permanently-retrying state, which is why
+the *first* view would land on a session that never delivered a frame. Hitting
+refresh appeared to fix it only because a retry happened to be mid-flight with
+media.
+
+If you turned **SDES serve mode: push into go2rtc** off to work around this, turn
+it back on - it is the recommended setting for battery cameras too.
+
+## Mains camera re-views are slow again (they used to be instant)
+
+Fixed in **2.9.22** (library `0.13.2`). Update and restart.
+
+Mains cameras were being misread as battery-powered, because the cloud reports
+the same `batteryMode` flag on mains cameras with none of the corroborating
+battery telemetry. A camera on that path is given the battery idle window instead
+of the mains **warm-hold**, so every re-view paid a full cold start - exactly what
+the warm-hold exists to avoid.
+
+Note the floor is a hard `>=0.13.2`: Home Assistant only installs a requirement it
+does not already satisfy, so an older library stays in place - and the fix stays
+inert - until the floor moves.
+
+## The log is flooded with AiDot chatter (and contains device credentials)
+
+Fixed in **2.9.20**. Update and restart - no configuration needed.
+
+The underlying device library logs routine traffic at WARNING - every ping, frame,
+command and connect - and dumps each device's raw record, **including its password
+and AES key**, when the device client is constructed. The integration now filters
+that by message: the noise and the credential dump are dropped at every level
+(including debug), while real failures are untouched.
+
+> **Do not add a `logger:` override for `aidot.device_client` to silence this.**
+> It looks like the fix and is a trap. Home Assistant drops the record *before*
+> the filter can see it, so setting `aidot.device_client: error` throws away
+> `connect device error` - the one message that tells you a device failed to
+> connect. You get a quiet log and a silent failure. **If you added such an
+> override, remove it.**
+>
+> To see the protocol chatter deliberately, set `aidot.device_client: debug`,
+> which the filter honours. Credentials stay dropped even then.
 
 ## Stream is slow / buffers like HLS instead of WebRTC
 
