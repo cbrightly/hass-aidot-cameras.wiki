@@ -24,7 +24,7 @@ aiortc runs unchanged on av 17 — so the integration installs normally on HA
 
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, the fix rides the library floor (currently
-`>=0.13.2`); restarting HA re-resolves the requirement and pulls it. Confirm your
+`>=0.14.0`); restarting HA re-resolves the requirement and pulls it. Confirm your
 HA version under **Settings → About**.
 
 ## Camera stream won't load in the browser
@@ -56,6 +56,32 @@ separate VLAN or behind AP/client isolation.
 The repeated `ffmpeg SDES stderr` warnings this wrote to the log on every retry
 are quieted as of **2.8.9** (they now log at debug); a genuine ffmpeg error still
 warns.
+
+## A camera worked, then stopped — and only restarting Home Assistant fixes it
+
+Fixed in **2.9.23** (library `0.14.0`). Update and restart.
+
+Two faults produced this, and they compounded.
+
+Once a stream session had started, the integration treated it as live for good.
+When the publisher died underneath it, every later view reused that dead session
+and handed go2rtc a stream nobody was publishing to — so the live view failed
+with nothing in the log to explain it, and stayed that way until Home Assistant
+restarted. Opening a view now asks go2rtc whether a publisher is actually
+attached, and restarts the session when it is not. (If go2rtc cannot be reached
+the session is left alone, so an unreachable go2rtc can't tear down a working
+stream.)
+
+**Battery cameras were hit hardest** and could show no video at all: they are
+deliberately excluded from the startup warm-up, so nothing else ever gave them a
+session. Mains cameras mostly masked the problem, because the startup warm-up
+leaves them running.
+
+Underneath that, the stream handed to ffmpeg advertises both video codecs and has
+to be narrowed to the one the camera actually sends. When a session's media
+started late there was nothing to narrow on, so the wrong decoder was bound and
+go2rtc rejected the published stream outright — no video, for anyone. The codec
+is now taken from the camera's own negotiated answer in that case.
 
 ## Every device shows as disconnected / offline
 
