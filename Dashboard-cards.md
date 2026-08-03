@@ -21,7 +21,7 @@ is several seconds away.
 For a genuinely fast, always-live tile, use the HACS
 **[Advanced Camera Card](https://github.com/dermotduffy/advanced-camera-card)**
 pointed at the AiDot camera entity. It renders the **go2rtc WebRTC** live stream
-*inline* (sub-second once the camera is connected) instead of the HLS more-info
+*inline* (low-latency once the camera is connected) instead of the HLS more-info
 player, lazy-loads cameras that aren't on screen, and can bind the PTZ controls to
 the same button entities (see [PTZ control](PTZ-control)). In practice this is the
 single biggest improvement to perceived load speed.
@@ -32,7 +32,7 @@ cameras:
   - camera_entity: camera.bedroom_m3_pro
 live:
   # Use the native Home Assistant path. This integration hands HA a go2rtc
-  # RTSP source, so the `ha` provider already serves go2rtc WebRTC (sub-second
+  # RTSP source, so the `ha` provider already serves go2rtc WebRTC (low-latency
   # once warm) and triggers the stream start automatically. Do NOT use
   # `provider: go2rtc` here: for a non-Frigate camera the card resolves no
   # stream unless you also set `live.go2rtc.url` and `live.go2rtc.stream`, so a

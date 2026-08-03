@@ -12,15 +12,16 @@ live streaming, motion/person events, two-way audio, PTZ, cloud-recording
 playback, and the camera control entities.
 
 **Do I need go2rtc?**
-For sub-second browser playback, yes. It ships with Home Assistant OS / Container
+For low-latency browser playback, yes. It ships with Home Assistant OS / Container
 and is bundled with Home Assistant 2026. Without it, cameras still stream but fall
 back to higher-latency HLS. Lights need neither go2rtc nor ffmpeg. See
 [Installation](Installation).
 
 **Why does the first view of a camera take so long?**
-A cold (idle) camera runs a proprietary handshake before video appears — ~15–21 s
-for mains cameras, ~25–70 s for battery models. After that, views are
-near-instant over WebRTC. See [Cameras](Cameras#connection-timing-cold-start).
+A cold (idle) camera runs a proprietary handshake before video appears. Measured
+on a reference fleet: 1.4–6.7 s for mains cameras, 0.9–2.1 s for SDES models
+(PTZ / spotlight), and around 9 s for battery models opening from idle. After
+that, views are quicker over WebRTC while the session stays warm. See [Cameras](Cameras#connection-timing-cold-start).
 
 **Why can't Home Assistant connect while the AiDot app is open?**
 Each camera serves only **one live session at a time**. Close the live view in

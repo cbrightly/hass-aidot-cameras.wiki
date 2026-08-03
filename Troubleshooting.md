@@ -40,12 +40,18 @@ started. On Home Assistant OS and Container it ships pre-installed; if you run
 was configured - the serve was torn down and respawned forever. If a mains
 camera shows a blank picture, update to 2.9.14 or later first.
 
-**SDES cameras on isolated networks:** some SDES cameras — the battery **L2** models and the **PTZ (A001064)** — finish
-the connection handshake but never send video, so the view times out on a blank
-picture. This is **NO_MEDIA**: the camera's encrypted media can't get back to
-Home Assistant, almost always because the camera can't reach HA directly and its
-media isn't traversing the cloud relay — common when the camera sits on a
-separate VLAN or behind AP/client isolation.
+**SDES cameras (battery L2 models and the PTZ / A001064): update to 2.10.0
+first.** Before that release these cameras could fail *every* live view, and the
+cause was a bug in the integration rather than your network. Opening a view
+re-registered the camera with go2rtc, and that call silently dropped the very
+stream the camera was publishing — so go2rtc had nothing to serve and the view
+went blank. The related "press play once, fail, press again, works" behaviour on
+a cold camera is fixed in the same release.
+
+**If it still happens on 2.10.0 or later:** this is **NO_MEDIA** — the camera's
+encrypted media can't get back to Home Assistant, usually because the camera
+can't reach HA directly and its media isn't traversing the cloud relay. That is
+common when the camera sits on a separate VLAN or behind AP/client isolation.
 
 - If the camera **shares the Home Assistant LAN**, set **Connection mode** to
   **LAN-direct** (Settings → Devices & Services → AiDot → Configure) to bypass
@@ -145,7 +151,7 @@ that by message: the noise and the credential dump are dropped at every level
 
 ## Stream is slow / buffers like HLS instead of WebRTC
 
-Live view is served over **go2rtc WebRTC** (sub-second) whenever go2rtc is
+Live view is served over **go2rtc WebRTC** (low-latency) whenever go2rtc is
 reachable; the integration registers each camera's local serve with go2rtc and
 hands Home Assistant the go2rtc RTSP URL. If go2rtc is unavailable it falls back
 to Home Assistant's HLS pipeline (higher latency) — so confirm go2rtc is running

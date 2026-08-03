@@ -8,7 +8,7 @@ sense. For specific topics see [PTZ control](PTZ-control),
 ## How live streaming works
 
 When go2rtc is reachable, live view is served over **go2rtc WebRTC**, which is
-sub-second once connected. The integration registers each camera's local serve
+low-latency once connected. The integration registers each camera's local serve
 with go2rtc and hands Home Assistant the go2rtc RTSP URL. If go2rtc is
 unavailable, it falls back to Home Assistant's **HLS** pipeline (higher latency).
 
@@ -22,13 +22,19 @@ relay, so LAN-direct is always preferable.
 Opening a **cold** (idle) camera runs the proprietary handshake before any video
 appears:
 
-| Camera type | First-view delay |
+| Camera type | First view |
 |---|---|
-| Mains-powered | ~15–21 s |
-| Battery (L2) models | ~25–70 s |
+| Mains, standard models | **1.4 – 6.7 s** |
+| Mains, SDES models (PTZ / spotlight) | **0.9 – 2.1 s** |
+| Battery (L2) models, from idle | **~9 s** |
 
-Once connected, the WebRTC stream is sub-second. **Subsequent views — and views
-pre-warmed by a recent motion event — are near-instant.**
+Measured end to end through Home Assistant's own live-view signalling on a
+seven-camera reference fleet. One install on one network — treat these as the
+shape to expect, not a guarantee.
+
+Once connected, the WebRTC stream is low-latency. **Subsequent views — and views
+pre-warmed by a recent motion event — are quicker**, because the session is
+already up; a fresh viewer still pays go2rtc's pipeline startup.
 
 ### Keeping cameras warm
 
