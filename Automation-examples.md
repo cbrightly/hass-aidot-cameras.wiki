@@ -4,17 +4,17 @@ A cookbook of common patterns. Adjust entity ids to match your devices.
 
 ## Use cases at a glance
 
-- **Security notifications** — combine `event.motion` with a `notify` action and
+- **Security notifications** - combine `event.motion` with a `notify` action and
   `camera.snapshot` to get a push notification with a still image whenever someone
   approaches, even while you're away.
-- **Doorbell-and-announce** — when a front-door camera detects a person, announce
+- **Doorbell-and-announce** - when a front-door camera detects a person, announce
   "Someone is at the door" through a speaker and flash the living-room lights.
-- **PTZ patrol** — step through a sequence of pan/tilt positions on a schedule or
+- **PTZ patrol** - step through a sequence of pan/tilt positions on a schedule or
   when a zone becomes occupied.
-- **Occupancy-triggered lighting** — use `binary_sensor.occupancy` to turn on
+- **Occupancy-triggered lighting** - use `binary_sensor.occupancy` to turn on
   outdoor lights when the camera detects presence, off a fixed time after it
   clears.
-- **Recording review in HA** — browse and replay cloud clips in the Media panel
+- **Recording review in HA** - browse and replay cloud clips in the Media panel
   (see [Cloud recordings](Cloud-recordings)).
 
 ## Motion alert with a snapshot
@@ -72,7 +72,7 @@ actions:
 
 Step through positions in sequence. Each `button.press` nudges the camera; adjust
 the delay to control dwell time. **The camera must be streaming** for PTZ
-commands to reach it — include a `camera_view: live` card on a dashboard to keep
+commands to reach it - include a `camera_view: live` card on a dashboard to keep
 the session alive, or start the stream with a `camera.turn_on` action before the
 sequence.
 

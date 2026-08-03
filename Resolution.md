@@ -15,4 +15,4 @@ The control is provided for parity with the app and for models that expose
 multiple resolutions; on a fixed-resolution camera it changes nothing visible.
 
 > If the toggle appears to do nothing on your camera, it most likely streams a
-> single fixed resolution — this is expected, not a bug.
+> single fixed resolution - this is expected, not a bug.

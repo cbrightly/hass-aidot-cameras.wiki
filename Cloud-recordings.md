@@ -1,7 +1,7 @@
 # Cloud recordings (Media Browser)
 
 Cameras with an AiDot **cloud storage plan** expose their recorded events in the
-Home Assistant **Media** panel under **AiDot → \<camera name\>**.
+Home Assistant **Media** panel under **AiDot -> \<camera name\>**.
 
 Each event shows a thumbnail (fetched from the CloudFront CDN) and a title with
 the event type and timestamp. Tapping an event plays the clip directly inside
@@ -18,7 +18,7 @@ Home Assistant.
 ## How it works
 
 The AiDot cloud returns each recording as a short HLS stream (M3U8 + `.ts`
-segments) on CloudFront, encoded as **H.265/HEVC video + AAC audio** — which
+segments) on CloudFront, encoded as **H.265/HEVC video + AAC audio** - which
 browsers cannot decode via MSE, so a plain `<video>` element (or hls.js) just
 shows an endless loading spinner.
 
@@ -33,10 +33,10 @@ VAAPI/QSV hardware encoder is available it is used, falling back to libx264.
 The view takes only `device` + `event`; it resolves the (short-lived, signed)
 CloudFront URL **server-side** from the AiDot cloud and never trusts a
 client-supplied URL. It carries no Home Assistant auth token (the media-browser
-`<video>` request cannot send one) — access is gated by the unguessable event
+`<video>` request cannot send one) - access is gated by the unguessable event
 UUID.
 
 ## Troubleshooting
 
 If clips show blank or won't play, the most common cause is an inactive cloud
-plan — see [Troubleshooting](Troubleshooting#clips-in-the-media-browser-show-blank-or-wont-play).
+plan - see [Troubleshooting](Troubleshooting#clips-in-the-media-browser-show-blank-or-wont-play).

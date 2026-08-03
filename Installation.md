@@ -2,11 +2,11 @@
 
 ## Install via HACS
 
-1. In HACS → ⋮ (top-right) → **Custom repositories**, add
+1. In HACS -> the three-dot menu (top-right) -> **Custom repositories**, add
    `https://github.com/cbrightly/hass-aidot-cameras` with type/category
-   **Integration**.
+ **Integration**.
 2. Search for **AiDot**, open it, **Download**, then **restart Home Assistant**.
-3. Go to **Settings → Devices & Services → Add Integration → AiDot** and sign in
+3. Go to **Settings -> Devices & Services -> Add Integration -> AiDot** and sign in
    with your AiDot account (the same credentials you use in the AiDot mobile app).
 
 Your devices are discovered automatically after sign-in.
@@ -26,7 +26,7 @@ Without go2rtc the integration still works but falls back to **HLS**, which has
 higher latency. If you run Home Assistant **Core** or **Supervised**, you may
 need to install go2rtc separately.
 
-> Lights work without ffmpeg or go2rtc — those are camera-only requirements.
+> Lights work without ffmpeg or go2rtc - those are camera-only requirements.
 
 ## Updating
 
@@ -36,6 +36,6 @@ when its pinned version changes.
 
 ## Next steps
 
-- [Configuration options](Configuration-options) — tune behaviour after setup.
-- [Supported devices](Supported-devices) — confirm your model and its entities.
-- [Troubleshooting](Troubleshooting) — if something doesn't appear or stream.
+- [Configuration options](Configuration-options) - tune behaviour after setup.
+- [Supported devices](Supported-devices) - confirm your model and its entities.
+- [Troubleshooting](Troubleshooting) - if something doesn't appear or stream.

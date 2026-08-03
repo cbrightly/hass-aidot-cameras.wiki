@@ -1,6 +1,6 @@
 # Configuration options
 
-After the integration is set up, open **Settings → Devices & Services → AiDot →
+After the integration is set up, open **Settings -> Devices & Services -> AiDot ->
 Configure** to adjust its behaviour. **All options have sensible defaults and
 most users never need to change them.**
 
@@ -19,18 +19,18 @@ most users never need to change them.**
 
 ## Choosing settings for your setup
 
-- **All cameras on the same LAN as Home Assistant** → the default **Connection
+- **All cameras on the same LAN as Home Assistant** -> the default **Connection
   mode: Relay** works everywhere; switch to **LAN-direct** if you want the
   fastest on-LAN start.
-- **A camera on another network / VLAN / behind strict NAT** → keep **Connection
+- **A camera on another network / VLAN / behind strict NAT** -> keep **Connection
   mode: Relay** (the default) so it connects reliably through the cloud relay.
 - **You want mains cameras instant at all times** -> keep the default
-  **warm-hold** of `0` (always warm).
+ **warm-hold** of `0` (always warm).
 - **You prefer unwatched cameras to rest** -> set a positive warm-hold (for
   example `300`) and they go dormant after that window, reconnecting on view.
 - **You run many cameras on a lean host** -> each warm camera keeps
   decrypting, so consider a positive warm-hold to shed idle CPU load.
-- **You want camera setting changes to stay on the LAN** → enable **Local camera
+- **You want camera setting changes to stay on the LAN** -> enable **Local camera
   control** (mains cameras only) and restart Home Assistant.
 
 > The concurrent-stream cap sizes itself to your camera count automatically

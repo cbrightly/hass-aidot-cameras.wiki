@@ -18,18 +18,18 @@ integration and restart Home Assistant.
 **Background:** HA 2026.7 pins PyAV to `av==17`, while stock
 [`aiortc`](https://pypi.org/project/aiortc/) (the WebRTC engine) capped `av<17`,
 so the streaming dependency was unsatisfiable and HA reported it as "not found."
-As of library **0.10.3**, aiortc is vendored with the PyAV ceiling widened —
-aiortc runs unchanged on av 17 — so the integration installs normally on HA
+As of library **0.10.3**, aiortc is vendored with the PyAV ceiling widened -
+aiortc runs unchanged on av 17 - so the integration installs normally on HA
 2026.7. **No HA downgrade needed.**
 
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, the fix rides the library floor (currently
 `>=0.14.0`); restarting HA re-resolves the requirement and pulls it. Confirm your
-HA version under **Settings → About**.
+HA version under **Settings -> About**.
 
 ## Camera stream won't load in the browser
 
-go2rtc must be running. Go to **Settings → Add-ons → go2rtc** and confirm it is
+go2rtc must be running. Go to **Settings -> Add-ons -> go2rtc** and confirm it is
 started. On Home Assistant OS and Container it ships pre-installed; if you run
 **Core** or **Supervised** you may need to install it separately.
 
@@ -44,26 +44,26 @@ camera shows a blank picture, update to 2.9.14 or later first.
 first.** Before that release these cameras could fail *every* live view, and the
 cause was a bug in the integration rather than your network. Opening a view
 re-registered the camera with go2rtc, and that call silently dropped the very
-stream the camera was publishing — so go2rtc had nothing to serve and the view
+stream the camera was publishing - so go2rtc had nothing to serve and the view
 went blank. The related "press play once, fail, press again, works" behaviour on
 a cold camera is fixed in the same release.
 
-**If it still happens on 2.10.0 or later:** this is **NO_MEDIA** — the camera's
+**If it still happens on 2.10.0 or later:** this is **NO_MEDIA** - the camera's
 encrypted media can't get back to Home Assistant, usually because the camera
 can't reach HA directly and its media isn't traversing the cloud relay. That is
 common when the camera sits on a separate VLAN or behind AP/client isolation.
 
 - If the camera **shares the Home Assistant LAN**, set **Connection mode** to
-  **LAN-direct** (Settings → Devices & Services → AiDot → Configure) to bypass
+ **LAN-direct** (Settings -> Devices & Services -> AiDot -> Configure) to bypass
   the relay.
 - If it **can't** share the LAN, this is a camera/network limitation rather than
-  an integration bug — the relay path simply isn't carrying the media.
+  an integration bug - the relay path simply isn't carrying the media.
 
 The repeated `ffmpeg SDES stderr` warnings this wrote to the log on every retry
 are quieted as of **2.8.9** (they now log at debug); a genuine ffmpeg error still
 warns.
 
-## A camera worked, then stopped — and only restarting Home Assistant fixes it
+## A camera worked, then stopped - and only restarting Home Assistant fixes it
 
 Fixed in **2.9.23** (library `0.14.0`). Update and restart.
 
@@ -71,7 +71,7 @@ Two faults produced this, and they compounded.
 
 Once a stream session had started, the integration treated it as live for good.
 When the publisher died underneath it, every later view reused that dead session
-and handed go2rtc a stream nobody was publishing to — so the live view failed
+and handed go2rtc a stream nobody was publishing to - so the live view failed
 with nothing in the log to explain it, and stayed that way until Home Assistant
 restarted. Opening a view now asks go2rtc whether a publisher is actually
 attached, and restarts the session when it is not. (If go2rtc cannot be reached
@@ -86,7 +86,7 @@ leaves them running.
 Underneath that, the stream handed to ffmpeg advertises both video codecs and has
 to be narrowed to the one the camera actually sends. When a session's media
 started late there was nothing to narrow on, so the wrong decoder was bound and
-go2rtc rejected the published stream outright — no video, for anyone. The codec
+go2rtc rejected the published stream outright - no video, for anyone. The codec
 is now taken from the camera's own negotiated answer in that case.
 
 ## Every device shows as disconnected / offline
@@ -154,7 +154,7 @@ that by message: the noise and the credential dump are dropped at every level
 Live view is served over **go2rtc WebRTC** (low-latency) whenever go2rtc is
 reachable; the integration registers each camera's local serve with go2rtc and
 hands Home Assistant the go2rtc RTSP URL. If go2rtc is unavailable it falls back
-to Home Assistant's HLS pipeline (higher latency) — so confirm go2rtc is running
+to Home Assistant's HLS pipeline (higher latency) - so confirm go2rtc is running
 (above).
 
 Note: the **first view of an idle camera always has the handshake delay** (see
@@ -180,29 +180,29 @@ AiDot mobile app to confirm the camera's cloud plan is active. See
 
 1. Check that `switch.motion_detection` is **on** for the camera.
 2. Motion is cloud-**polled** (~30 s), not pushed, so a new event can take up to
-   ~30 s to appear — this is normal.
+   ~30 s to appear - this is normal.
 3. **Update to 2.8.5 or later.** Earlier versions reloaded the integration on
    every account-token refresh, which re-primed the motion poll and dropped any
-   event that landed just after — so motion (and occupancy) could look stuck.
+   event that landed just after - so motion (and occupancy) could look stuck.
 4. If events consistently never arrive, **reload** the integration: the
-   **Reload** button on the AiDot device, the entry's `...` menu, or **Settings →
-   Devices & Services → AiDot**.
+ **Reload** button on the AiDot device, the entry's `...` menu, or **Settings ->
+   Devices & Services -> AiDot**.
 
 ## Authentication error / integration keeps reloading
 
 **As of 2.8.5** the integration no longer reloads itself on every account-token
-refresh — that self-reload was the usual cause of "keeps reloading" and of
+refresh - that self-reload was the usual cause of "keeps reloading" and of
 motion/occupancy dropping out, so update to the latest first.
 
 If it still reloads, your AiDot credentials have likely expired or changed: go to
-**Settings → Devices & Services → AiDot → Reconfigure** and re-enter them. To
+**Settings -> Devices & Services -> AiDot -> Reconfigure** and re-enter them. To
 reload on demand, use the **Reload** button on the AiDot device or the entry's
 `...` menu.
 
 ## LAN control is not attaching to cameras
 
-Enable **Local camera control** in the integration options (**Settings → Devices
-& Services → AiDot → Configure**). This only works for **mains-powered** cameras;
+Enable **Local camera control** in the integration options (**Settings -> Devices
+& Services -> AiDot -> Configure**). This only works for **mains-powered** cameras;
 battery cameras are excluded by design. Changes take effect **after restarting**
 Home Assistant. If cameras still don't attach, confirm they are on the **same
 subnet** as the Home Assistant host.

@@ -1,17 +1,17 @@
 # Services reference
 
 The integration registers two camera services. Both target an `aidot` camera
-entity and both require the camera to be **streaming** — open the live view
+entity and both require the camera to be **streaming** - open the live view
 first.
 
-## `aidot.talk` — two-way audio
+## `aidot.talk` - two-way audio
 
 Play an audio clip through a camera's speaker (push-to-talk / announce).
 
 | Field | Required | Default | Description |
 |---|---|---|---|
-| `media` | yes | — | A media-source id or `http(s)` URL pointing to an audio file. |
-| `max_seconds` | no | 30 | Maximum talk duration (1–300 s). |
+| `media` | yes | - | A media-source id or `http(s)` URL pointing to an audio file. |
+| `max_seconds` | no | 30 | Maximum talk duration (1-300 s). |
 
 ```yaml
 service: aidot.talk
@@ -24,14 +24,14 @@ data:
 
 See [Two-way audio](Two-way-audio) for details and supported formats.
 
-## `aidot.ptz` — pan / tilt / zoom
+## `aidot.ptz` - pan / tilt / zoom
 
 Move a PTZ camera (model A001064).
 
 | Field | Required | Default | Description |
 |---|---|---|---|
-| `direction` | yes | — | One of `up`, `down`, `left`, `right`, `left_up`, `left_down`, `right_up`, `right_down`, `zoom_in`, `zoom_out`, `stop`. |
-| `speed` | no | 4 | Movement speed, 1 (slow) – 8 (fast). |
+| `direction` | yes | - | One of `up`, `down`, `left`, `right`, `left_up`, `left_down`, `right_up`, `right_down`, `zoom_in`, `zoom_out`, `stop`. |
+| `speed` | no | 4 | Movement speed, 1 (slow) - 8 (fast). |
 
 ```yaml
 service: aidot.ptz

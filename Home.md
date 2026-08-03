@@ -5,25 +5,25 @@ A Home Assistant custom integration for **AiDot / Leedarson** Wi-Fi **lights** a
 [AiDot-Development-Team/hass-AiDot](https://github.com/AiDot-Development-Team/hass-AiDot)
 (lights-only).
 
-The integration is the Home Assistant front-end only — all device communication
+The integration is the Home Assistant front-end only - all device communication
 lives in the [`python-aidot-cameras`](https://github.com/cbrightly/python-aidot-cameras)
 library, which this integration installs automatically.
 
 ## What you get
 
-- **Lights** — on/off, brightness, color (RGBW) and color-temperature.
+- **Lights** - on/off, brightness, color (RGBW) and color-temperature.
 - **Cameras**
   - Live **WebRTC** streaming (via go2rtc) and snapshots, LAN-direct when the
     camera is on the same network.
   - **Motion / person events** for automations.
-  - **Two-way audio** — play a clip through the camera speaker.
+  - **Two-way audio** - play a clip through the camera speaker.
   - Controls: motion detection, status LED, microphone, floodlight, siren, IR
     light, auto-tracking, night vision, motion sensitivity, speaker volume, and
     PTZ on supported models.
 
 ## Start here
 
-| If you want to… | Go to |
+| If you want to... | Go to |
 |---|---|
 | Install the integration | **[Installation](Installation)** |
 | Tune behaviour (connection mode, warm-hold, local control) | **[Configuration options](Configuration-options)** |
@@ -34,7 +34,7 @@ library, which this integration installs automatically.
 | Talk through the camera | **[Two-way audio](Two-way-audio)** |
 | Browse recorded clips in HA | **[Cloud recordings](Cloud-recordings)** |
 | Build automations | **[Automation examples](Automation-examples)** |
-| Fix a problem | **[Troubleshooting](Troubleshooting)** · **[FAQ](FAQ)** |
+| Fix a problem | **[Troubleshooting](Troubleshooting)** / **[FAQ](FAQ)** |
 
 ## At a glance
 
@@ -43,7 +43,7 @@ library, which this integration installs automatically.
 - **Camera streaming needs ffmpeg and go2rtc**, both of which ship with Home
   Assistant OS / Container (go2rtc is bundled with Home Assistant 2026). Without
   go2rtc the integration falls back to higher-latency HLS.
-- **Sensible defaults** — most users never change a configuration option.
+- **Sensible defaults** - most users never change a configuration option.
 
 > This integration is not affiliated with or endorsed by AiDot or Leedarson.
 > It is community-maintained and provided as-is under the MIT license.

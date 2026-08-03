@@ -5,7 +5,7 @@
   regardless of the HD/SD setting. The control exists for parity with the AiDot
   app and works as expected on multi-resolution models. See [Resolution](Resolution).
 - **PTZ commands, resolution changes, and two-way audio require an active
-  stream.** The camera must be streaming for these to reach it — open the live
+  stream.** The camera must be streaming for these to reach it - open the live
   camera card first, then retry.
 - **Cloud recordings require a subscription.** The Media Browser integration for
   recorded clips only works when the camera has an active AiDot cloud storage
@@ -23,8 +23,8 @@
   cameras are probabilistic per attempt; the integration retries silently, so a
   brief delay before a stream loads is normal.
 - **First view of an idle camera has a connection delay.** The proprietary
-  handshake runs before video appears — measured at 1.4–6.7 s for mains cameras,
-  0.9–2.1 s for SDES models, and around 9 s for battery (L2) models from idle.
+  handshake runs before video appears - measured at 1.4-6.7 s for mains cameras,
+  0.9-2.1 s for SDES models, and around 9 s for battery (L2) models from idle.
   Once connected the stream is low-latency over go2rtc WebRTC; subsequent and
   motion-pre-warmed views are quicker. The mains warm-hold option keeps
   recently-viewed mains cameras warm. See

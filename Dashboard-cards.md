@@ -1,19 +1,19 @@
 # Dashboard cards (fastest live view)
 
-How you put a camera on a dashboard changes how fast it loads — more than any
+How you put a camera on a dashboard changes how fast it loads - more than any
 integration setting. This page covers the recommended card, multi-camera walls,
 and the one host-resource limit to know about.
 
-> ⚠️ **Using the wrong card makes every live view slow.** With the default
+> **Using the wrong card makes every live view slow.** With the default
 > **Picture** / **Picture Glance** card, opening a camera goes through Home
 > Assistant's **HLS** player (the ~20 s scrubber buffer), so the first frame is
-> several seconds away **on every view** — even for a warm camera that WebRTC
+> several seconds away **on every view** - even for a warm camera that WebRTC
 > would show in well under a second. If your cameras feel slow to load, this is
 > almost always the cause, not the integration.
 
 The default **Picture** / **Picture Glance** card shows a periodically-refreshed
 *thumbnail* and only starts a live stream when you click through to the more-info
-dialog — and that dialog uses Home Assistant's **HLS** player, so the first frame
+dialog - and that dialog uses Home Assistant's **HLS** player, so the first frame
 is several seconds away.
 
 ## Recommended: Advanced Camera Card
@@ -57,14 +57,14 @@ dimensions:
 > camera is warm. Pair it with the **mains warm-hold** option
 > ([Configuration options](Configuration-options)) for instant re-views.
 
-Install it via HACS → **Frontend** → search **Advanced Camera Card**. Any
+Install it via HACS -> **Frontend** -> search **Advanced Camera Card**. Any
 WebRTC-capable card works (e.g. AlexxIT's *WebRTC Camera*); the Advanced Camera
 Card is recommended because it also handles the PTZ overlay.
 
 ## Multiple cameras on one dashboard
 
 Use `live.provider: ha` on **every** card (one camera per card, or a multi-camera
-card) — that keeps each tile on the native go2rtc WebRTC path. A grid of
+card) - that keeps each tile on the native go2rtc WebRTC path. A grid of
 single-camera cards:
 
 ```yaml
@@ -78,7 +78,7 @@ live:
 dimensions:
   aspect_ratio_mode: static
   aspect_ratio: "16:9"
-# …repeat one card per camera, each with `live.provider: ha`
+# ...repeat one card per camera, each with `live.provider: ha`
 ```
 
 ## Host-resource note for big live walls
@@ -93,6 +93,6 @@ interacts with warm-hold.
 
 ## See also
 
-- [Cameras overview](Cameras) — how streaming, cold-start, and warm-hold work
-- [PTZ control](PTZ-control) — overlay the pan/tilt/zoom controls on the live view
-- [Configuration options](Configuration-options) — warm-hold and connection mode
+- [Cameras overview](Cameras) - how streaming, cold-start, and warm-hold work
+- [PTZ control](PTZ-control) - overlay the pan/tilt/zoom controls on the live view
+- [Configuration options](Configuration-options) - warm-hold and connection mode

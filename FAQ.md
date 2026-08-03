@@ -7,7 +7,7 @@ No. It is a community-maintained, camera-capable fork of the upstream
 Leedarson.
 
 **What's the difference between this fork and upstream?**
-Upstream supports lights only. This fork adds full **camera** support — WebRTC
+Upstream supports lights only. This fork adds full **camera** support - WebRTC
 live streaming, motion/person events, two-way audio, PTZ, cloud-recording
 playback, and the camera control entities.
 
@@ -19,7 +19,7 @@ back to higher-latency HLS. Lights need neither go2rtc nor ffmpeg. See
 
 **Why does the first view of a camera take so long?**
 A cold (idle) camera runs a proprietary handshake before video appears. Measured
-on a reference fleet: 1.4–6.7 s for mains cameras, 0.9–2.1 s for SDES models
+on a reference fleet: 1.4-6.7 s for mains cameras, 0.9-2.1 s for SDES models
 (PTZ / spotlight), and around 9 s for battery models opening from idle. After
 that, views are quicker over WebRTC while the session stays warm. See [Cameras](Cameras#connection-timing-cold-start).
 
@@ -27,7 +27,7 @@ that, views are quicker over WebRTC while the session stays warm. See [Cameras](
 Each camera serves only **one live session at a time**. Close the live view in
 the app first. Snapshots and recorded clips are unaffected.
 
-**The HD/SD toggle does nothing — is it broken?**
+**The HD/SD toggle does nothing - is it broken?**
 Probably not. Some models (e.g. the M3 Pro / A000088) stream a single fixed
 resolution and ignore the toggle. See [Resolution](Resolution).
 
@@ -41,7 +41,7 @@ Cloud recordings require an **active AiDot cloud storage subscription** on the
 camera. See [Cloud recordings](Cloud-recordings).
 
 **Can I use a device that isn't in the supported list?**
-Most likely yes — the list reflects only what's been explicitly confirmed. If a
+Most likely yes - the list reflects only what's been explicitly confirmed. If a
 device works (or doesn't), please
 [open an issue](https://github.com/cbrightly/hass-aidot-cameras/issues) so the
 list can be updated.

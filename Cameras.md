@@ -14,7 +14,7 @@ unavailable, it falls back to Home Assistant's **HLS** pipeline (higher latency)
 
 Media flows **LAN-direct** when the camera is on the same network as Home
 Assistant. When they are on different networks, media is relayed through the
-AiDot cloud **STUN/TURN** servers — latency and reliability then depend on the
+AiDot cloud **STUN/TURN** servers - latency and reliability then depend on the
 relay, so LAN-direct is always preferable.
 
 ## Connection timing (cold start)
@@ -24,16 +24,16 @@ appears:
 
 | Camera type | First view |
 |---|---|
-| Mains, standard models | **1.4 – 6.7 s** |
-| Mains, SDES models (PTZ / spotlight) | **0.9 – 2.1 s** |
+| Mains, standard models | **1.4 - 6.7 s** |
+| Mains, SDES models (PTZ / spotlight) | **0.9 - 2.1 s** |
 | Battery (L2) models, from idle | **~9 s** |
 
 Measured end to end through Home Assistant's own live-view signalling on a
-seven-camera reference fleet. One install on one network — treat these as the
+seven-camera reference fleet. One install on one network - treat these as the
 shape to expect, not a guarantee.
 
-Once connected, the WebRTC stream is low-latency. **Subsequent views — and views
-pre-warmed by a recent motion event — are quicker**, because the session is
+Once connected, the WebRTC stream is low-latency. **Subsequent views - and views
+pre-warmed by a recent motion event - are quicker**, because the session is
 already up; a fresh viewer still pays go2rtc's pipeline startup.
 
 ### Keeping cameras warm
@@ -69,5 +69,5 @@ retries silently, so a brief delay before a stream loads is normal.
 ## Commands that need an active stream
 
 PTZ moves, resolution changes, and two-way audio all ride the **active stream
-session** — the camera must be streaming for them to reach it. Open the live view
+session** - the camera must be streaming for them to reach it. Open the live view
 first, then issue the command. See the linked pages for each.
