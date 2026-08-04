@@ -32,3 +32,17 @@
 - **One live viewer per camera (AiDot-app contention).** Each camera serves a
   single live session at a time; the AiDot app and Home Assistant cannot both
   hold the live view. Recorded clips and snapshots are unaffected.
+
+- **H.265 is not used for incoming video.** The cameras offer both H.264 and
+  H.265, and H.265 would roughly halve the bandwidth for the same quality, which
+  matters most on a weak wireless link. It is not enabled yet: H.265 describes
+  its video with a different set of parameters than H.264, and that handling has
+  to be written first. Enabling it before then would risk the same blank-picture
+  fault that H.264 had, on a less-tested path.
+
+- **Hardware video decoding may not make anything faster.** Where a machine has
+  decoding hardware that genuinely works it is used, but plenty of machines
+  either have none that ffmpeg can drive, or have some that is slower than
+  simply decoding in software. Both cases are detected by measurement and fall
+  back to software. Note also that live viewing and recording pass the video
+  through without decoding it at all, so they are unaffected either way.

@@ -24,7 +24,7 @@ aiortc runs unchanged on av 17 - so the integration installs normally on HA
 
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, the fix rides the library floor (currently
-`>=0.14.0`); restarting HA re-resolves the requirement and pulls it. Confirm your
+`>=0.15.0`); restarting HA re-resolves the requirement and pulls it. Confirm your
 HA version under **Settings -> About**.
 
 ## Camera stream won't load in the browser
@@ -47,6 +47,20 @@ re-registered the camera with go2rtc, and that call silently dropped the very
 stream the camera was publishing - so go2rtc had nothing to serve and the view
 went blank. The related "press play once, fail, press again, works" behaviour on
 a cold camera is fixed in the same release.
+
+**A camera whose picture is black while everything else looks right: update to
+2.11.0.** This one was easy to mistake for a dead camera, because nothing else
+was wrong - the camera connected, the stream ran at around 2 Mbps, and eleven
+megabytes arrived during a viewing that showed nothing at all. The decoder was
+being set up from a description of the video remembered from an earlier session,
+and one camera model changes that description between sessions, so the decoder
+was told to expect a stream that no longer matched and could not decode a single
+frame. A camera that does this is now recognised and the stale description is
+neither kept nor used for it again.
+
+Worth knowing when diagnosing this yourself: bytes arriving is not evidence the
+picture should be appearing. "Is media arriving" and "is media decodable" are
+different questions, and only the second one explains a black picture.
 
 **If it still happens on 2.10.0 or later:** this is **NO_MEDIA** - the camera's
 encrypted media can't get back to Home Assistant, usually because the camera

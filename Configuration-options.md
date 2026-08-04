@@ -37,5 +37,37 @@ most users never need to change them.**
 > (override with the `AIDOT_MAX_CONCURRENT_STREAMS` environment variable), so
 > warm cameras no longer crowd out live views.
 
+## Video decoding
+
+From **2.11.0** the integration works out which video decoder your machine can
+actually use, in the background when it starts, and uses it where it genuinely
+helps. Where a machine has video decoding hardware that works, it is used; where
+it does not, software decoding is used exactly as before. There is nothing to
+configure.
+
+The choice has to be measured rather than looked up. The list of decoders ffmpeg
+reports describes what the program was built with, not what the machine can do:
+a Raspberry Pi 4 lists decoders for graphics hardware it does not have, and one
+for its own video hardware that fails to start. So each candidate is made to
+decode a sample first, and only one that works is used.
+
+Hardware decoding is also not always faster. On an Apple M1, VideoToolbox
+decodes H.264 about three times slower than software does. Candidates are
+therefore ranked by measured speed on your own machine and the faster one wins,
+whichever that turns out to be - so on many machines the honest answer is
+software, and that is not a failure.
+
+This never delays startup. It costs a Raspberry Pi 4 about six seconds, once;
+a machine with no video decoding hardware is answered in about three
+milliseconds without starting anything. The answer is remembered per machine and
+re-measured only if ffmpeg itself changes.
+
+To override it:
+
+| Variable | Effect |
+|---|---|
+| `AIDOT_VIDEO_DECODER` | Force a decoder by name (`h264_v4l2m2m`), or an acceleration method with a `hwaccel:` prefix (`hwaccel:videotoolbox`) |
+| `AIDOT_DISABLE_HWACCEL=1` | Keep to software decoding |
+
 See also: [Cameras overview](Cameras) for how cold-start, warm-hold and the
 stream cap interact.
