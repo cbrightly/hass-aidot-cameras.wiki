@@ -11,7 +11,7 @@
 - [Dashboard cards](Dashboard-cards)
 - [PTZ control](PTZ-control)
 - [Two-way audio](Two-way-audio)
-- [Resolution (HD / SD)](Resolution)
+- [Resolution (removed)](Resolution)
 - [Cloud recordings](Cloud-recordings)
 
 **Lights**

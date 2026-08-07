@@ -32,7 +32,6 @@ so it can be added.
 | `number.motion_sensitivity` | Motion sensitivity 1-10 | Enabled |
 | `number.speaker_volume` | Speaker volume 0-100 | Enabled |
 | `select.night_vision` | Auto / on / off | Enabled |
-| `select.resolution` | HD / SD (see [Resolution](Resolution)) | Enabled |
 | PTZ buttons | Move up/down/left/right, stop, zoom in/out | Disabled |
 
 > Entities marked **Disabled** are created but not enabled by default. Enable

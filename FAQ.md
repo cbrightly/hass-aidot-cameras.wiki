@@ -27,9 +27,15 @@ that, views are quicker over WebRTC while the session stays warm. See [Cameras](
 Each camera serves only **one live session at a time**. Close the live view in
 the app first. Snapshots and recorded clips are unaffected.
 
-**The HD/SD toggle does nothing - is it broken?**
-Probably not. Some models (e.g. the M3 Pro / A000088) stream a single fixed
-resolution and ignore the toggle. See [Resolution](Resolution).
+**Where did the HD/SD toggle go?**
+Removed in 2.11.9. Cameras accept the command and report the new value back, but
+the video is identical either way - same 1280x720, same bitrate - so the control
+was reporting a setting that changed nothing. 2.12.0 clears the leftover
+`select.<camera>_resolution` entity when you upgrade. See
+[Resolution](Resolution).
+
+**I still see an unavailable `select.<camera>_resolution`.**
+Upgrade to 2.12.0 and reload the integration once; the cleanup runs at setup.
 
 **My PTZ buttons / battery sensor are missing.**
 Some entities are **disabled by default** (PTZ buttons, `sensor.battery`,

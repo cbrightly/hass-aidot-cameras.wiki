@@ -178,11 +178,10 @@ To force the HLS fallback (e.g. for debugging), set `AIDOT_GO2RTC=0` in the Home
 Assistant process environment. `AIDOT_GO2RTC_API` overrides the go2rtc REST base
 URL (default `http://127.0.0.1:1984`).
 
-## "Camera must be streaming" error on PTZ, resolution change, or `aidot.talk`
+## "Camera must be streaming" error on PTZ or `aidot.talk`
 
 Open the live camera card in the Home Assistant UI to establish the stream
-session, then retry. PTZ, resolution, and audio all ride an active WebRTC
-session.
+session, then retry. PTZ and audio both ride an active WebRTC session.
 
 ## Clips in the Media Browser show blank or won't play
 

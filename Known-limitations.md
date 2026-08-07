@@ -1,12 +1,12 @@
 # Known limitations
 
-- **Resolution select is a no-op on some models.** The M3 Pro (A000088) and other
-  fixed-resolution cameras stream a single resolution (720p on the M3 Pro)
-  regardless of the HD/SD setting. The control exists for parity with the AiDot
-  app and works as expected on multi-resolution models. See [Resolution](Resolution).
-- **PTZ commands, resolution changes, and two-way audio require an active
-  stream.** The camera must be streaming for these to reach it - open the live
-  camera card first, then retry.
+- **There is no resolution control.** Cameras accept the stream-quality command
+  and report the new value back, but encode the same 1280x720 either way, so the
+  select was removed in 2.11.9 rather than left reporting a setting with no
+  effect. 2.12.0 clears the leftover entity. See [Resolution](Resolution).
+- **PTZ commands and two-way audio require an active stream.** The camera must
+  be streaming for these to reach it - open the live camera card first, then
+  retry.
 - **Cloud recordings require a subscription.** The Media Browser integration for
   recorded clips only works when the camera has an active AiDot cloud storage
   plan.

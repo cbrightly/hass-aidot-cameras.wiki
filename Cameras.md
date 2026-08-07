@@ -68,6 +68,6 @@ retries silently, so a brief delay before a stream loads is normal.
 
 ## Commands that need an active stream
 
-PTZ moves, resolution changes, and two-way audio all ride the **active stream
-session** - the camera must be streaming for them to reach it. Open the live view
-first, then issue the command. See the linked pages for each.
+PTZ moves and two-way audio ride the **active stream session** - the camera must
+be streaming for them to reach it. Open the live view first, then issue the
+command. See the linked pages for each.
