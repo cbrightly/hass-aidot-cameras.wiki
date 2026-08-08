@@ -1,9 +1,12 @@
 # Known limitations
 
 - **There is no resolution control.** Cameras accept the stream-quality command
-  and report the new value back, but encode the same 1280x720 either way, so the
-  select was removed in 2.11.9 rather than left reporting a setting with no
-  effect. 2.12.0 clears the leftover entity. See [Resolution](Resolution).
+  and report the new value back, but encode the same picture whichever setting is
+  sent - measured across every setting the command defines and the extra one the
+  AiDot app uses for Auto. The select was removed in 2.11.9 rather than left
+  reporting a setting with no effect; 2.12.0 clears the leftover entity. If the
+  AiDot app's own switch looks like it works, see [Resolution](Resolution) - it
+  changes its label, not the stream.
 - **PTZ commands and two-way audio require an active stream.** The camera must
   be streaming for these to reach it - open the live camera card first, then
   retry.
