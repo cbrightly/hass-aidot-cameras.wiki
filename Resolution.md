@@ -41,12 +41,45 @@ something else looks wrong.
 > a camera to its current value changes nothing. Measuring the direction that
 > actually moves the camera gave the answer above.
 
+## Settled on the other cameras too, and on every setting
+
+The measurement above covers one model and the two settings the app exposes,
+which left room for the control working on a value or a camera nobody had tried.
+It does not.
+
+On 2026-08-07 a Spotlight Cam PTZ (A001064) was swept across **every** value the
+stream-quality command defines - six of them, only two of which the HD/SD toggle
+ever used. Each was sent, then followed by a second session that asked for
+nothing, because a setting that only takes effect on the *next* stream would look
+exactly like one that does nothing:
+
+| setting | acknowledged | this stream | next stream |
+|---|---|---|---|
+| 0 | 0.05 s | 1280x720 | 1280x720 |
+| 1 (HD) | 0.17 s | 1280x720 | 1280x720 |
+| 2 | 0.02 s | 1280x720 | 1280x720 |
+| 3 | 0.19 s | 1280x720 | 1280x720 |
+| 4 | 0.01 s | 1280x720 | 1280x720 |
+| 5 (SD) | 0.11 s | 1280x720 | 1280x720 |
+
+Twelve streams, twelve identical results, inspected frame by frame so a change
+partway through would have shown. Every setting was acknowledged. None of them
+changed anything.
+
+### If the AiDot app's Auto/HD/SD switch works for you
+
+It may well - and that is not a contradiction. The app almost certainly does it
+by restarting the stream and asking for something different when it reconnects,
+rather than by sending this setting to a running stream. The command this
+integration had is simply not the mechanism the app uses.
+
 ## Is it coming back?
 
 Only with evidence that a camera's encode actually changes. The command itself
 is still in the library and is still correct, so a future firmware could act on
 it - but the control will not return on the strength of the command being
-accepted, which it already is.
+accepted, which it already is. Six settings across two camera families now say
+it changes nothing.
 
 ## What you can still change
 
