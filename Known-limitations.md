@@ -7,9 +7,11 @@
   reporting a setting with no effect; 2.12.0 clears the leftover entity. If the
   AiDot app's own switch looks like it works, see [Resolution](Resolution) - it
   changes its label, not the stream.
-- **PTZ commands and two-way audio require an active stream.** The camera must
-  be streaming for these to reach it - open the live camera card first, then
-  retry.
+- **PTZ commands require an active stream.** The camera must be streaming for
+  PTZ to reach it - open the live camera card first, then retry. Two-way audio
+  does NOT: the `aidot.talk` service opens its own session when no live view is
+  running, and reuses the live one when there is. Verified against a live
+  install on 2026-08-11.
 - **Cloud recordings require a subscription.** The Media Browser integration for
   recorded clips only works when the camera has an active AiDot cloud storage
   plan.
