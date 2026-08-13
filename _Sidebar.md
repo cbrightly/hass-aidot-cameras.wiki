@@ -13,6 +13,7 @@
 - [Two-way audio](Two-way-audio)
 - [Resolution (removed)](Resolution)
 - [Cloud recordings](Cloud-recordings)
+- [On-device recordings](On-device-recordings)
 
 **Lights**
 - [Lights](Lights)

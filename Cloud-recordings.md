@@ -1,7 +1,11 @@
 # Cloud recordings (Media Browser)
 
 Cameras with an AiDot **cloud storage plan** expose their recorded events in the
-Home Assistant **Media** panel under **AiDot -> \<camera name\>**.
+Home Assistant **Media** panel under **AiDot -> \<camera name\> -> Cloud**.
+
+Each camera splits into two sources: **Cloud** (here) and **On device**, which
+lists what is on the camera's own SD card and needs no plan - see
+[On-device recordings](On-device-recordings).
 
 Each event shows a thumbnail (fetched from the CloudFront CDN) and a title with
 the event type and timestamp. Tapping an event plays the clip directly inside
