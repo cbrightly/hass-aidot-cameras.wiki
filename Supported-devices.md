@@ -27,12 +27,17 @@ so it can be added.
 | `switch.<camera>_camera_audio` | **Camera audio (in HA stream)** - SDES (battery) cameras; toggles whether this camera's HA live stream includes audio, overriding the global option. Only affects HA's stream (not recordings/app); applies on the next view | Enabled |
 | `light.<camera>_floodlight` | White floodlight/spotlight (models with one) - a **light** entity (config), off the switch domain | Enabled |
 | `siren.<camera>_siren` | Siren - a **siren** entity (config), off the switch domain | Enabled |
-| `switch.ir_light` | IR emitter on/off | Enabled |
+| `switch.<camera>_timestamp_overlay` | Timestamp burned into the video (`OSDEnable`) | Enabled |
+| `switch.<camera>_hdr` | HDR | Enabled |
+| `switch.<camera>_floodlight_automation` | Let the camera work its own floodlight | Enabled |
+| `switch.<camera>_voice_prompts` | Spoken prompts from the camera speaker | Enabled |
 | `switch.ptz_tracking` | Auto-tracking toggle (PTZ models) | Enabled |
 | `number.motion_sensitivity` | Motion sensitivity 1-10 | Enabled |
 | `number.speaker_volume` | Speaker volume 0-100 | Enabled |
 | `select.night_vision` | Auto / on / off | Enabled |
-| PTZ buttons | Move up/down/left/right, stop, zoom in/out | Disabled |
+| PTZ buttons | Move stop plus only the directions the camera advertises - a pan-only model such as the A001064 spotlight gets left/right and no tilt or zoom | Disabled |
+
+**Removed in 2.15.0: `switch.<camera>_ir_light`.** The camera acknowledged every write to it and kept its own value - confirmed by reading the value back on two M3 Pro units - so it was a control that did nothing and reported success. Night vision still drives the IR cut filter via `select.<camera>_night_vision`.
 
 > Entities marked **Disabled** are created but not enabled by default. Enable
 > them from the device page if you need them (e.g. `sensor.battery` on a
