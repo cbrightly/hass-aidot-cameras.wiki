@@ -35,7 +35,36 @@ so it can be added.
 | `number.motion_sensitivity` | Motion sensitivity 1-10 | Enabled |
 | `number.speaker_volume` | Speaker volume 0-100 | Enabled |
 | `select.night_vision` | Auto / on / off | Enabled |
+| `switch.<camera>_sound_detection` | Master sound detection (`sound_enable`) - from 2.19.8 | Enabled |
+| `switch.<camera>_all_sound_detection` | All-sound detection (`all_sound`) - from 2.19.8 | Enabled |
+| `switch.<camera>_glass_break_detection` | Glass-break detection - from 2.19.8 | Enabled |
+| `switch.<camera>_smoke_alarm_detection_t3` / `_t4` | Smoke-alarm detection - from 2.19.8 | Enabled |
+| `switch.<camera>_baby_cry_detection` | Baby-cry detection - from 2.19.8 | Enabled |
+| `sensor.<camera>_wifi_network` | The Wi-Fi network the camera is joined to - from 2.19.8 | Disabled |
+| `sensor.<camera>_sd_card_total` / `_sd_card_used` | SD card capacity as the camera reports it, **without a unit** - from 2.19.8 | Disabled |
 | PTZ buttons | Move stop plus only the directions the camera advertises - a pan-only model such as the A001064 spotlight gets left/right and no tilt or zoom | Disabled |
+
+### Sound detection (2.19.8)
+
+The cameras listen for glass breaking, a smoke alarm, a baby crying and a dog
+barking. A switch is created for each detector **the camera itself reports**,
+so a model that lists something not named above still gets one, and a model
+that lists fewer gets fewer.
+
+Three things worth knowing:
+
+- **A camera that has not answered reads as *unknown*, not off.** Battery
+  cameras are asleep between views and answer none of this, so they get no
+  switches rather than a row of switched-off ones claiming a state they never
+  reported. They are never woken to ask.
+- **These refresh slowly** (about half-hourly once populated). They change when
+  somebody edits a setting, so they are not worth a request every poll. After a
+  restart they fill in over the first few minutes.
+- **The SD-card figures carry no unit on purpose.** The camera reports bare
+  numbers and does not say what they count. Labelling them bytes would render a
+  confident number that could be wrong by a factor of a million. One camera
+  here reports 29838 total and 28848 used on a 32 GB card, which looks like
+  megabytes -- but "looks like" is not confirmation.
 
 **Removed in 2.15.0: `switch.<camera>_ir_light`.** The camera acknowledged every write to it and kept its own value - confirmed by reading the value back on two M3 Pro units - so it was a control that did nothing and reported success. Night vision still drives the IR cut filter via `select.<camera>_night_vision`.
 

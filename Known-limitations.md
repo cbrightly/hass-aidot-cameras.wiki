@@ -66,3 +66,21 @@
   simply decoding in software. Both cases are detected by measurement and fall
   back to software. Note also that live viewing and recording pass the video
   through without decoding it at all, so they are unaffected either way.
+- **Lights, plugs and switches on a shared home may not be controllable.**
+  These non-camera devices are controlled on the **local network only**, and
+  that login belongs to the upstream integration this one is forked from. On
+  the account that owns the devices it works normally. An account the home has
+  merely been *shared with* can be refused that local login by the device
+  itself; those entities then read as *unknown* and a command returns a clear
+  error rather than pretending it was delivered. The devices still work from
+  the AiDot app, and cameras are unaffected -- they do not use that path. This
+  is upstream behaviour and is deliberately left alone rather than worked
+  around.
+- **Sound detection is not reported by battery cameras.** They are asleep
+  between views and answer nothing, so no sound-detection switches are created
+  for them. This is deliberate: a row of switched-off detectors would claim a
+  state the camera never reported. See
+  [Supported devices](Supported-devices).
+- **SD-card size sensors have no unit.** The camera reports bare numbers and
+  does not say what they count, so they are shown exactly as reported rather
+  than labelled bytes. See [Supported devices](Supported-devices).
