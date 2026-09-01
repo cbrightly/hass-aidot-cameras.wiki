@@ -18,10 +18,14 @@
   only - see [On-device recordings](On-device-recordings).
 - **On-device recordings cannot be played.** Pulling video off the SD card is a
   protocol this integration has not exercised, so those entries are a listing.
-- **Some models never report their SD card contents.** Measured on an A001064:
-  five requests over 84 seconds on a live connection, all unanswered. This is
-  indistinguishable from a camera that is merely busy, so the empty folder names
-  both possibilities rather than blaming the card.
+- ~~**Some models never report their SD card contents.**~~ **Fixed in library
+  1.0.0b34**, which the integration picks up automatically. This was ours, not the camera's. Cameras on the
+  SDES transport send the listing as several fragments, and the integration
+  parsed each fragment as though it were a whole reply - so the first was
+  discarded and the rest read as noise, and the folder said the camera had not
+  answered while the reply was sitting on the wire. The earlier measurement
+  ("five requests, all unanswered") was accurate about what we received and wrong
+  about why. An A001064 now returns its full listing.
 - **Listing the SD card costs a camera connection.** 15-21 s on a mains camera,
   up to 70 s on battery, and it wakes the camera - so browsing the folder never
   refreshes it. The list is taken when a connection is already open for another

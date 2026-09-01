@@ -59,9 +59,13 @@ different facts and only one of them is something the camera actually said.
 
 ## Known limitations
 
-- **Some models never report their card.** Measured on an A001064: five requests
-  over 84 seconds on a live connection, all unanswered. There is no way to tell
-  that apart from a temporarily busy camera, so the message names both.
+- ~~**Some models never report their card.**~~ **Fixed in library 1.0.0b34**, which the
+  integration picks up automatically. Cameras on the SDES transport send a long listing in several
+  fragments, and the integration used to read each fragment as a complete reply:
+  the first was rejected as truncated and the rest decoded as noise, so a reply
+  that had arrived was reported as silence. Every camera tested now returns its
+  listing. If you still see "The camera did not answer", it now means what it
+  says - the request went out and nothing came back.
 - **"No card" is only shown when the camera says so.** Most cameras report
   nothing at all about their slot, and those keep the neutral wording. An absent
   reading is not evidence a model cannot report.
