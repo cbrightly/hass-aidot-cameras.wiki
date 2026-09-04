@@ -25,7 +25,7 @@ appears:
 | Camera type | First view |
 |---|---|
 | Mains, standard models | **0.6 - 2.3 s** |
-| Mains, SDES models (PTZ / spotlight) | **0.2 - 0.9 s warm, ~6.7 s cold** |
+| Mains, SDES models (PTZ / spotlight) | **0.2 - 0.9 s warm, ~2.5 s cold** |
 | Battery (L2) models, from idle | **~7 - 13 s** |
 
 Measured end to end through Home Assistant's own live-view signalling on a
