@@ -43,12 +43,18 @@
   cameras are probabilistic per attempt; the integration retries silently, so a
   brief delay before a stream loads is normal.
 - **First view of an idle camera has a connection delay.** The proprietary
-  handshake runs before video appears - measured at 1.4-6.7 s for mains cameras,
-  0.9-2.1 s for SDES models, and around 9 s for battery (L2) models from idle.
-  Once connected the stream is low-latency over go2rtc WebRTC; subsequent and
-  motion-pre-warmed views are quicker. The mains warm-hold option keeps
-  recently-viewed mains cameras warm. See
+  handshake runs before video appears - measured at 0.6-2.3 s for mains cameras,
+  0.2-0.9 s warm and about 6.7 s cold for SDES models, and 7-13 s for battery
+  (L2) models from idle. Once connected the stream is low-latency over go2rtc
+  WebRTC; subsequent and motion-pre-warmed views are quicker. The mains
+  warm-hold option keeps recently-viewed mains cameras warm. See
   [Cameras](Cameras).
+- **A battery camera's wake time varies, and an occasional first view is slow.**
+  Nearly all of a battery camera's first view is the camera waking; measured on
+  one camera in one day it announced itself anywhere from 1 s to 33 s after the
+  request. The view waits it out - showing Connecting and then Buffering -
+  instead of failing, and gives up after about a minute if the camera really is
+  unreachable. There is no setting that makes a sleeping camera wake faster.
 - **One live viewer per camera (AiDot-app contention).** Each camera serves a
   single live session at a time; the AiDot app and Home Assistant cannot both
   hold the live view. Recorded clips and snapshots are unaffected.

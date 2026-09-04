@@ -19,9 +19,14 @@ back to higher-latency HLS. Lights need neither go2rtc nor ffmpeg. See
 
 **Why does the first view of a camera take so long?**
 A cold (idle) camera runs a proprietary handshake before video appears. Measured
-on a reference fleet: 1.4-6.7 s for mains cameras, 0.9-2.1 s for SDES models
-(PTZ / spotlight), and around 9 s for battery models opening from idle. After
-that, views are quicker over WebRTC while the session stays warm. See [Cameras](Cameras#connection-timing-cold-start).
+on a reference fleet: 0.6-2.3 s for mains cameras, 0.2-0.9 s warm and about
+6.7 s cold for SDES models (PTZ / spotlight), and 7-13 s for battery models
+opening from idle. After that, views are quicker over WebRTC while the session
+stays warm.
+
+A battery camera's figure is almost all camera wake-up time, and it varies - an
+occasional first view takes considerably longer than 13 s. The view waits it out
+rather than failing. See [Cameras](Cameras#connection-timing-cold-start).
 
 **Why can't Home Assistant connect while the AiDot app is open?**
 Each camera serves only **one live session at a time**. Close the live view in

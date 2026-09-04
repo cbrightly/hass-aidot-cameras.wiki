@@ -24,13 +24,26 @@ appears:
 
 | Camera type | First view |
 |---|---|
-| Mains, standard models | **1.4 - 6.7 s** |
-| Mains, SDES models (PTZ / spotlight) | **0.9 - 2.1 s** |
-| Battery (L2) models, from idle | **~9 s** |
+| Mains, standard models | **0.6 - 2.3 s** |
+| Mains, SDES models (PTZ / spotlight) | **0.2 - 0.9 s warm, ~6.7 s cold** |
+| Battery (L2) models, from idle | **~7 - 13 s** |
 
 Measured end to end through Home Assistant's own live-view signalling on a
 seven-camera reference fleet. One install on one network - treat these as the
 shape to expect, not a guarantee.
+
+A battery camera's first view is almost entirely the camera waking up, and that
+wake is variable: measured across one day on one camera it announced itself
+anywhere from 1 s to 33 s after the request. Most first views land in the range
+above; an occasional one takes considerably longer, and the view waits it out -
+showing **Connecting** and then **Buffering** - rather than failing. A camera
+that really is unreachable gives up after about a minute.
+
+Nothing wakes a battery camera unless you are watching it. The thumbnail on a
+dashboard card comes from the cloud, the periodic sensor refresh skips battery
+cameras, and they are excluded from the start-up warm-up that mains cameras get.
+They are warmed on a motion event, but only because the camera has already woken
+itself to record.
 
 Once connected, the WebRTC stream is low-latency. **Subsequent views - and views
 pre-warmed by a recent motion event - are quicker**, because the session is
