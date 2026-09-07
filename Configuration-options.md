@@ -11,8 +11,8 @@ defaults and most users never need to change them.**
 | Option | Default | What it does |
 |---|---|---|
 | **Connection mode** | Automatic (recommended) | How cameras connect. **Automatic - LAN preferred, relay fallback** offers every path and prefers the LAN, keeping the cloud relay as a fallback - cameras on the same LAN connect directly, and only a camera with no direct route rides the relay. **LAN only** skips the relay for a faster (~1 s vs ~3-4 s) start, but a camera that cannot reach Home Assistant directly will not connect (battery cameras keep the relay regardless - it is their only path back from a cloud wake). Each camera reports the path in use under Diagnostics as `media_path`. |
-| **Mains camera warm-hold (seconds)** | 0 (always warm) | How long a mains-powered camera's live session is kept warm after the last viewer leaves, so re-opening it is instant instead of paying the full cold-start handshake. The default `0` keeps it warm forever - views are instant around the clock. Set a positive window (for example `300` = 5 min) to let unwatched cameras go dormant; a dormant camera reconnects on view in roughly 15-22 s. Each warm camera keeps decrypting, which costs host CPU. Battery cameras ignore this and warm on motion instead, to preserve battery. |
-| **Warm camera sessions at startup** | On | Opens a session on every mains camera in the background at startup (staggered so the handshakes don't collide), so the first view after a restart is instant instead of paying the 15-20 s cold start. Battery cameras are excluded. |
+| **Mains camera warm-hold (seconds)** | 0 (always warm) | How long a mains-powered camera's live session is kept warm after the last viewer leaves, so re-opening it is instant instead of paying the full cold-start handshake. The default `0` keeps it warm forever - views are instant around the clock. Set a positive window (for example `300` = 5 min) to let unwatched cameras go dormant; a dormant camera reconnects on view in roughly 3 s on a mains camera (see [Cameras](Cameras#connection-timing-cold-start) for current per-model timings). **A camera that stops sending video when unwatched cannot be held warm at all** - it is detected as stalled and reconnected repeatedly - so give those a positive window rather than the default. Each warm camera keeps decrypting, which costs host CPU. Battery cameras ignore this and warm on motion instead, to preserve battery. |
+| **Warm camera sessions at startup** | On | Opens a session on every mains camera in the background at startup (staggered so the handshakes don't collide), so the first view after a restart is instant instead of paying the cold start (about 3 s on a mains camera; battery models are slower and are excluded anyway). Battery cameras are excluded. |
 | **SDES camera audio** | On | Includes audio in SDES (battery) camera streams, matching the official app. On by default: the stream feeds the audio encoder a continuous silence base so audio from battery cameras plays smoothly. Turn off only if you don't want camera audio. |
 | **Camera audio gain (dB)** | -8 | Volume trim for SDES camera audio. The camera microphone runs hot, so the default tames it. Raise toward `0` (or positive) if audio is too quiet; lower if it clips. |
 | **SDES fast connect** | On | Skips the livePlayResp/echo waits and goes straight to the video handshake, so SDES (battery) cameras start ~4.5 s sooner - matching the official app. The PTZ camera is excluded automatically (its handshake needs the slower path). If a live view ever drops to a snapshot on a specific camera, turn this off. |
@@ -65,6 +65,10 @@ for the same camera replace each other instead of piling up.
   **Person only** under **Motion notifications - per camera**.
 - **You want mains cameras instant at all times** -> keep the default
  **warm-hold** of `0` (always warm).
+- **One camera keeps reconnecting while idle** -> it is a model that stops
+  sending when unwatched, and cannot be held warm. Give it a positive
+  **warm-hold** (120 s is a reasonable start) so it goes dormant cleanly
+  instead of stall-reconnecting.
 - **You prefer unwatched cameras to rest** -> set a positive warm-hold (for
   example `300`) and they go dormant after that window, reconnecting on view.
 - **You run many cameras on a lean host** -> each warm camera keeps

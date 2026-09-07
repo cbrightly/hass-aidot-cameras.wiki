@@ -163,6 +163,40 @@ that by message: the noise and the credential dump are dropped at every level
 > To see the protocol chatter deliberately, set `aidot.device_client: debug`,
 > which the filter honours. Credentials stay dropped even then.
 
+## Home Assistant says a module "is logging too frequently"
+
+Fixed in **2.20.3** (library `1.0.0rc12`). Update and restart - no configuration
+needed.
+
+The warning looks like this, and Home Assistant raises it itself:
+
+```
+Module aidot_cameras.camera.webrtc_open is logging too frequently.
+200 messages since last count
+```
+
+This is a different problem from the device-library chatter above, and the fix
+for that one does not touch it. The camera library reports a session's progress
+through a channel built for its command-line tool: when something is showing
+those messages on a screen they are logged quietly, and when nothing is, the log
+itself becomes the channel and they are logged at INFO. Running inside Home
+Assistant nothing ever shows them, so per-packet diagnostics ended up at the same
+level as the handful of lines that describe a session starting.
+
+There is now a second channel for the steady-state messages, logging at debug
+whether or not anything is listening. Measured over 11.7 hours on an eight-camera
+install, INFO lines from the library fall from 39584 to 437 - roughly 3400 an
+hour to 37. The lines that describe a session are deliberately kept, so the log
+still shows a camera waking, offering, connecting and serving.
+
+**If you turned this integration's logging down to `warning` to escape the
+noise, you can put it back to the default** and get those session lines again.
+
+The same release stopped one diagnostic writing a camera's **decrypted audio**
+to the log as hex. That dump was at INFO, so it reached ordinary log files; it is
+now truncated to a short prefix. If you keep old log files or have shared one for
+support, they may contain it.
+
 ## Stream is slow / buffers like HLS instead of WebRTC
 
 Live view is served over **go2rtc WebRTC** (low-latency) whenever go2rtc is

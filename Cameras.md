@@ -55,6 +55,16 @@ already up; a fresh viewer still pays go2rtc's pipeline startup.
   the session alive so opening the camera is always instant. Set a positive
   window in [Configuration options](Configuration-options) to let unwatched
   cameras go dormant instead.
+
+  > **Some cameras cannot be held warm, and are better off dormant.** A few
+  > models stop sending video once nobody is watching, and drop the connection
+  > from their end. Held warm, such a camera is detected as stalled and
+  > reconnected over and over - on one PTZ that was six reconnects in a day,
+  > each leaving a brief burst of damaged timestamps that can make a
+  > `camera.record` fail while live view is unaffected. If you see repeated
+  > reconnects on an idle camera, give it a positive warm-hold window (120 s is
+  > a reasonable start) so it goes dormant between views instead. The cost is
+  > the cold-open delay above on the next view.
 - **Battery cameras**: warm-hold is ignored to preserve battery; they instead
   warm up on **motion**, so a stream opened shortly after a motion event
   connects quickly.
