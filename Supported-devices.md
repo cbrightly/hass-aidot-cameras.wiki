@@ -24,7 +24,7 @@ so it can be added.
 | `switch.motion_detection` | Enable / disable motion detection | Enabled |
 | `switch.status_led` | Camera status LED | Enabled |
 | `switch.microphone` | **Microphone (audio privacy)** - OFF disables ALL camera audio (recordings + two-way talk), camera-wide | Enabled |
-| `switch.<camera>_camera_audio` | **Camera audio (in HA stream)** - SDES (battery) cameras; toggles whether this camera's HA live stream includes audio, overriding the global option. Only affects HA's stream (not recordings/app); applies on the next view | Enabled |
+| `switch.<camera>_camera_audio_in_ha_stream` | **Camera audio (in HA stream)** - SDES cameras (battery models and the mains PTZ); toggles whether this camera's HA live stream includes audio, overriding the global option. Only affects HA's stream (not recordings/app); applies on the next view | Enabled |
 | `light.<camera>_floodlight` | White floodlight/spotlight (models with one) - a **light** entity (config), off the switch domain | Enabled |
 | `siren.<camera>_siren` | Siren - a **siren** entity (config), off the switch domain | Enabled |
 | `switch.<camera>_timestamp_overlay` | Timestamp burned into the video (`OSDEnable`) | Enabled |
