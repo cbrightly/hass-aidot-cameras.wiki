@@ -197,6 +197,27 @@ to the log as hex. That dump was at INFO, so it reached ordinary log files; it i
 now truncated to a short prefix. If you keep old log files or have shared one for
 support, they may contain it.
 
+## A device you removed in the AiDot app still shows in Home Assistant
+
+Expected. A device the vendor cloud no longer serves goes `unavailable` here
+automatically, but its entities stay registered until you delete the device
+yourself in **Settings -> Devices & Services -> AiDot**, then pick the device
+and **Delete**. Home Assistant never removes devices on its own.
+
+## A leftover entity for a control that was removed
+
+Some controls were removed once the cameras were shown to acknowledge the
+command and then ignore it - a switch that did nothing and reported nothing.
+Home Assistant keeps the entity until you delete it.
+
+| Entity | Removed in | Use instead |
+| --- | --- | --- |
+| `switch.<camera>_auto_tracking` on a camera that cannot pan or tilt | 2.17.3 | nothing - the camera ignored it |
+| `switch.<camera>_ir_light` | 2.15.0 | `select.<camera>_night_vision`, which does switch the IR cut filter |
+| `select.<camera>_resolution` | 2.11.9 (entity cleared in 2.12.0) | nothing - see [Resolution](Resolution) |
+
+Delete the stale entity if it lingers after updating.
+
 ## Stream is slow / buffers like HLS instead of WebRTC
 
 Live view is served over **go2rtc WebRTC** (low-latency) whenever go2rtc is

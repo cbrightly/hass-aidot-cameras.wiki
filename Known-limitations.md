@@ -82,6 +82,22 @@
   the AiDot app, and cameras are unaffected -- they do not use that path. This
   is upstream behaviour and is deliberately left alone rather than worked
   around.
+
+  The same applies to **local camera control** ("Enable local control"): devices
+  accept a local login only from the account that owns them, and refuse a
+  shared-home member with a code that varies by model. Verified across ten
+  devices in four model families - all ten accept the owning account and refuse
+  a shared member:
+
+  | Model | What the device answers |
+  | --- | --- |
+  | `LK.light.A001493` | 400 `not equal abort user id or password` |
+  | `LK.light.A001497`, `LK.plug.A001535` | 4354 `fail` |
+  | `LK.IPC.A000088` cameras | 4352 `fail` |
+
+  The first is the honest message: it is the **user id** that does not match,
+  not the password. Camera live view is unaffected either way - it is WebRTC
+  signalled over cloud MQTT and does not use this path.
 - **Sound detection is not reported by battery cameras.** They are asleep
   between views and answer nothing, so no sound-detection switches are created
   for them. This is deliberate: a row of switched-off detectors would claim a
