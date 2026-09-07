@@ -43,9 +43,9 @@
   cameras are probabilistic per attempt; the integration retries silently, so a
   brief delay before a stream loads is normal.
 - **First view of an idle camera has a connection delay.** The proprietary
-  handshake runs before video appears - measured at 0.6-2.3 s for mains cameras,
-  0.2-0.9 s warm and about 6.7 s cold for SDES models, and 7-13 s for battery
-  (L2) models from idle. Once connected the stream is low-latency over go2rtc
+  handshake runs before video appears - the camera starts sending in about
+  2.6-2.9 s on a mains standard model, 2.5-3.6 s on a mains SDES model, and
+  6-9 s on a battery (L2) model. A warm view starts immediately. Once connected the stream is low-latency over go2rtc
   WebRTC; subsequent and motion-pre-warmed views are quicker. The mains
   warm-hold option keeps recently-viewed mains cameras warm. See
   [Cameras](Cameras).

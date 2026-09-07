@@ -22,19 +22,22 @@ relay, so LAN-direct is always preferable.
 Opening a **cold** (idle) camera runs the proprietary handshake before any video
 appears:
 
-| Camera type | First view |
+| Camera type | Cold open |
 |---|---|
-| Mains, standard models | **0.6 - 2.3 s** |
-| Mains, SDES models (PTZ / spotlight) | **0.2 - 0.9 s warm, ~2.5 s cold** |
-| Battery (L2) models, from idle | **~7 - 13 s** |
+| Mains, standard (DTLS) models | **~2.6 - 2.9 s** |
+| Mains, SDES models (PTZ / spotlight) | **~2.5 - 3.6 s** |
+| Battery (L2) models, from idle | **~6 - 9 s** |
 
-Measured end to end through Home Assistant's own live-view signalling on a
-seven-camera reference fleet. One install on one network - treat these as the
-shape to expect, not a guarantee.
+These are how long the camera takes to start sending video, read from the
+integration's own log on a live install (re-measured 2026-09-07). A **warm**
+view starts immediately, because the session is already open. What you see on a
+dashboard adds Home Assistant's own stream pipeline on top, which depends on
+your card - see [Dashboard cards](Dashboard-cards). One install on one network:
+treat these as the shape to expect, not a guarantee.
 
 A battery camera's first view is almost entirely the camera waking up, and that
-wake is variable: measured across one day on one camera it announced itself
-anywhere from 1 s to 33 s after the request. Most first views land in the range
+wake is variable: on one camera across one day it announced itself anywhere
+from 1 s to 33 s after the request. Most first views land in the range
 above; an occasional one takes considerably longer, and the view waits it out -
 showing **Connecting** and then **Buffering** - rather than failing. A camera
 that really is unreachable gives up after about a minute.

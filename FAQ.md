@@ -18,11 +18,12 @@ back to higher-latency HLS. Lights need neither go2rtc nor ffmpeg. See
 [Installation](Installation).
 
 **Why does the first view of a camera take so long?**
-A cold (idle) camera runs a proprietary handshake before video appears. Measured
-on a reference fleet: 0.6-2.3 s for mains cameras, 0.2-0.9 s warm and about
-2.5 s cold for SDES models (PTZ / spotlight), and 7-13 s for battery models
-opening from idle. After that, views are quicker over WebRTC while the session
-stays warm.
+A cold (idle) camera runs a proprietary handshake before video appears. The
+camera starts sending video in about 2.6-2.9 s on a mains standard model,
+2.5-3.6 s on a mains SDES model (PTZ / spotlight), and 6-9 s on a battery model,
+where nearly all of it is the camera waking. A warm view starts immediately.
+What you see on a dashboard adds Home Assistant's own stream pipeline on top -
+see [Cameras](Cameras#connection-timing-cold-start).
 
 A battery camera's figure is almost all camera wake-up time, and it varies - an
 occasional first view takes considerably longer than 13 s. The view waits it out
