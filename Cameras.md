@@ -105,9 +105,15 @@ Two settings sit under it:
 | **Light stays on for** | 20, 30, 40 or 50 seconds after a trigger. Exactly the four values the camera offers - it is not a free range. |
 | **Light brightness** | 10 to 100. The floor is **10, not 0**: zero is outside the range the camera accepts, and "off" is the floodlight entity itself. |
 
-Both appear only on cameras that actually report the setting. A camera that
-reports neither gets neither entity, rather than two controls stuck at
-*unknown*.
+**They appear on different sets of cameras, and that is deliberate.** The
+duration appears only on models that *declare* the setting - the battery L2
+line. The M3 Pro line reports a duration value in the cloud but has no such
+setting on the camera and discards the write, so it gets no control. Brightness
+is real on every model that reports it, checked on the camera rather than
+assumed, so it appears wherever it is reported.
+
+2.23.0 offered the duration everywhere and was wrong to; 2.23.1 fixes it and
+removes the stale control from your entity list.
 
 **There is no Constant/Flash control**, even though the vendor app offers one.
 The camera acknowledges that write and then does not change the value - six
