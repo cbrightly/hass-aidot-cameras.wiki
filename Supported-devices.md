@@ -24,6 +24,13 @@ so it can be added.
 | `switch.motion_detection` | Enable / disable motion detection | Enabled |
 | `switch.status_led` | Camera status LED | Enabled |
 | `switch.microphone` | **Microphone (audio privacy)** - OFF disables ALL camera audio (recordings + two-way talk), camera-wide | Enabled |
+| `switch.<camera>_human_detection` | **Human detection** -- the camera reports a person rather than plain motion. Mains cameras. |
+| `switch.<camera>_vehicle_detection` | **Vehicle detection.** Mains cameras. |
+| `switch.<camera>_package_detection` | **Package detection.** Mains cameras. |
+| `switch.<camera>_pet_detection` | **Pet detection.** Mains cameras. |
+| `switch.<camera>_auto_siren` | **Automatic siren** -- whether the camera sounds its own siren by itself. Separate from `siren.<camera>_siren`, which sounds it now. |
+| `switch.<camera>_auto_siren_on_motion` | Fire the automatic siren on motion. Inert while **Automatic siren** is off. |
+| `switch.<camera>_auto_siren_on_person` | Fire the automatic siren only on a person. Inert while **Automatic siren** is off. |
 | `switch.<camera>_camera_audio_in_ha_stream` | **Camera audio (in HA stream)** - SDES cameras (battery models and the mains PTZ); toggles whether this camera's HA live stream includes audio, overriding the global option. Only affects HA's stream (not recordings/app); applies on the next view | Enabled |
 | `light.<camera>_floodlight` | White floodlight/spotlight (models with one) - a **light** entity (config), off the switch domain | Enabled |
 | `siren.<camera>_siren` | Siren - a **siren** entity (config), off the switch domain | Enabled |

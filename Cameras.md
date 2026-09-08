@@ -72,6 +72,24 @@ already up; a fresh viewer still pays go2rtc's pipeline startup.
   warm up on **motion**, so a stream opened shortly after a motion event
   connects quickly.
 
+## What the camera detects, and what it does about it
+
+**Detection types.** These cameras separate a person from a vehicle from a
+package from a pet, and each gets its own switch -- **Human**, **Vehicle**,
+**Package** and **Pet detection**. Human detection is typically on from the
+factory. Use them to make an automation fire only for what you care about,
+rather than for every motion event.
+
+**Automatic siren.** Separate from the siren control, which sounds the siren
+now: **Automatic siren** decides whether the camera sounds it *by itself*, and
+**on motion** / **on a person** decide what sets it off. The two triggers are
+inert while the master is off, and turning a trigger on will not arm the master.
+
+Both groups are camera settings read over a slow round trip, so the switches
+appear a few minutes after startup rather than immediately, and a camera that
+has not answered shows **unknown** rather than *off*. Battery cameras are asleep
+and report none of this.
+
 ## The stream cap
 
 The concurrent-stream cap sizes itself to your camera count automatically, so
