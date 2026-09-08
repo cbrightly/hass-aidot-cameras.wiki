@@ -39,6 +39,7 @@ so it can be added.
 | `switch.<camera>_floodlight_automation` | **Light when someone appears** -- the camera works its own floodlight on a detection. Renamed in 2.23.0; the entity ID is unchanged | Enabled |
 | `select.<camera>_light_stays_on_for` | How long the floodlight stays on after it triggers: 20 / 30 / 40 / 50 seconds. Only on models that DECLARE the setting (the battery L2 line) - the M3 Pro line reports a value it then ignores. From 2.23.0, corrected in 2.23.1 | Enabled |
 | `number.<camera>_light_brightness` | Floodlight brightness 10-100. The floor is 10, not 0: zero is outside the camera's range, and off is the floodlight itself. On every camera that reports it, which was verified on the camera rather than assumed - from 2.23.0 | Enabled |
+| `select.<camera>_light_behavior` | Constant or Flash when the floodlight triggers. Only on models that DECLARE the setting (the battery L2 line) - from 2.24.0 | Enabled |
 | `switch.<camera>_voice_prompts` | Spoken prompts from the camera speaker | Enabled |
 | `switch.ptz_tracking` | Auto-tracking toggle (PTZ models) | Enabled |
 | `number.motion_sensitivity` | Motion sensitivity 1-5 (1 lowest) | Enabled |

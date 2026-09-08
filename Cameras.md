@@ -115,14 +115,14 @@ assumed, so it appears wherever it is reported.
 2.23.0 offered the duration everywhere and was wrong to; 2.23.1 fixes it and
 removes the stale control from your entity list.
 
-**There is no Constant/Flash control yet**, even though the vendor app offers
-one and the app's version works. Our write is acknowledged and the value does
-not change - many attempts across two models, every read-back unchanged, while
-the two settings above land within four seconds on the same camera. Since the
-app can set it, the camera clearly supports it and the fault is in our request;
-until that is found, offering a control that reports a setting the camera never
-applied would be worse than offering none. Set Behavior in the AiDot app
-meanwhile.
+**Light behavior** — Constant or Flash — is the third setting, added in 2.24.0.
+It appears on the same cameras as the duration.
+
+It was missing for a while because the write was acknowledged and the value
+never changed. That turned out to have nothing to do with the setting: a battery
+camera was never given time to wake before the command arrived behind its own
+wake. Fixed in the library, and every setting on a battery camera should be more
+reliable as a result.
 
 ## The stream cap
 
