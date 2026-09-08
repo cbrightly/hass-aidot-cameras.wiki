@@ -115,12 +115,14 @@ assumed, so it appears wherever it is reported.
 2.23.0 offered the duration everywhere and was wrong to; 2.23.1 fixes it and
 removes the stale control from your entity list.
 
-**There is no Constant/Flash control**, even though the vendor app offers one.
-The camera acknowledges that write and then does not change the value - six
-attempts across two models, every read-back unchanged, while the two settings
-above landed within four seconds on the same camera in the same session. A
-control that reports a setting the camera never applied is worse than no
-control.
+**There is no Constant/Flash control yet**, even though the vendor app offers
+one and the app's version works. Our write is acknowledged and the value does
+not change - many attempts across two models, every read-back unchanged, while
+the two settings above land within four seconds on the same camera. Since the
+app can set it, the camera clearly supports it and the fault is in our request;
+until that is found, offering a control that reports a setting the camera never
+applied would be worse than offering none. Set Behavior in the AiDot app
+meanwhile.
 
 ## The stream cap
 
