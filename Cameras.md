@@ -90,6 +90,32 @@ appear a few minutes after startup rather than immediately, and a camera that
 has not answered shows **unknown** rather than *off*. Battery cameras are asleep
 and report none of this.
 
+## Light when someone appears
+
+Cameras with a floodlight can turn it on by themselves when they see someone.
+**Light when someone appears** is that automation - it is the switch that used
+to be called *Floodlight automation*, renamed in 2.23.0 because the old name did
+not say what it did. Its entity ID did not change, so existing automations and
+dashboards keep working.
+
+Two settings sit under it:
+
+| Entity | What it does |
+|---|---|
+| **Light stays on for** | 20, 30, 40 or 50 seconds after a trigger. Exactly the four values the camera offers - it is not a free range. |
+| **Light brightness** | 10 to 100. The floor is **10, not 0**: zero is outside the range the camera accepts, and "off" is the floodlight entity itself. |
+
+Both appear only on cameras that actually report the setting. A camera that
+reports neither gets neither entity, rather than two controls stuck at
+*unknown*.
+
+**There is no Constant/Flash control**, even though the vendor app offers one.
+The camera acknowledges that write and then does not change the value - six
+attempts across two models, every read-back unchanged, while the two settings
+above landed within four seconds on the same camera in the same session. A
+control that reports a setting the camera never applied is worse than no
+control.
+
 ## The stream cap
 
 The concurrent-stream cap sizes itself to your camera count automatically, so

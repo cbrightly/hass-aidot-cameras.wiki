@@ -17,7 +17,8 @@ library, which this integration installs automatically.
     camera is on the same network.
   - **Motion / person events** for automations.
   - **Two-way audio** - play a clip through the camera speaker.
-  - Controls: motion detection, status LED, microphone, floodlight, siren, IR
+  - Controls: motion detection, status LED, microphone, floodlight and when it
+    comes on by itself, siren, IR
     light, auto-tracking, night vision, motion sensitivity, speaker volume, and
     PTZ on supported models.
 

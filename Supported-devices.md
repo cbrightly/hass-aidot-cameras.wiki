@@ -36,10 +36,12 @@ so it can be added.
 | `siren.<camera>_siren` | Siren - a **siren** entity (config), off the switch domain | Enabled |
 | `switch.<camera>_timestamp_overlay` | Timestamp burned into the video (`OSDEnable`) | Enabled |
 | `switch.<camera>_hdr` | HDR | Enabled |
-| `switch.<camera>_floodlight_automation` | Let the camera work its own floodlight | Enabled |
+| `switch.<camera>_floodlight_automation` | **Light when someone appears** -- the camera works its own floodlight on a detection. Renamed in 2.23.0; the entity ID is unchanged | Enabled |
+| `select.<camera>_light_stays_on_for` | How long the floodlight stays on after it triggers: 20 / 30 / 40 / 50 seconds. Exactly the four the camera offers. Only on cameras that report the setting - from 2.23.0 | Enabled |
+| `number.<camera>_light_brightness` | Floodlight brightness 10-100. The floor is 10, not 0: zero is outside the camera's range, and off is the floodlight itself. Only on cameras that report the setting - from 2.23.0 | Enabled |
 | `switch.<camera>_voice_prompts` | Spoken prompts from the camera speaker | Enabled |
 | `switch.ptz_tracking` | Auto-tracking toggle (PTZ models) | Enabled |
-| `number.motion_sensitivity` | Motion sensitivity 1-10 | Enabled |
+| `number.motion_sensitivity` | Motion sensitivity 1-5 (1 lowest) | Enabled |
 | `number.speaker_volume` | Speaker volume 0-100 | Enabled |
 | `select.night_vision` | Auto / on / off | Enabled |
 | `switch.<camera>_sound_detection` | Master sound detection (`sound_enable`) - from 2.19.8 | Enabled |
