@@ -26,6 +26,23 @@ Available from **2.19.0**. Nothing is sent until you switch a camera on under
 effect on the next event without reloading the integration, so live streams are
 not interrupted.
 
+> **This is an independent notification path from the AiDot app's.** Home
+> Assistant produces these notifications by polling each camera's cloud event
+> list on a timer; the AiDot app receives its own through a separate push
+> channel. The two do not touch each other - turning the app's notifications
+> off does not stop these, turning these off does not change the app's, and
+> both can run at once. That is unlike almost every other control the
+> integration exposes: motion detection, the siren, the detection types, the
+> floodlight and so on all mirror a setting stored on the device, so a change
+> made on either surface shows on the other. Notifications are the exception.
+>
+> One thing they still share: a notification only fires if the camera actually
+> records an event, and *whether* it records is governed by the camera's own
+> detection settings (motion detection, detection types, the alarm triggers) -
+> and those settings are mirrored controls. So the notification *channel* is
+> independent of the app; the events that feed it are the same events the app
+> would see.
+
 ### Targets and wording
 
 | Option | Default | What it does |
