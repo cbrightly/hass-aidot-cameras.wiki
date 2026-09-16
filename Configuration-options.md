@@ -48,10 +48,9 @@ Each notification carries the event's still image; tapping it opens the clip in
 the companion app through the integration's own player. Repeated notifications
 for the same camera replace each other instead of piling up.
 
-> Known limitation: the clip link inside a notification is signed with a key
-> that is renewed each time Home Assistant starts, so links in notifications
-> delivered before a restart stop working. Open the clip from the Media browser
-> in that case.
+> The clip link inside a notification is valid for a week, including across
+> Home Assistant restarts (since 2.19.10). After that it is refused; open the
+> clip from the Media browser instead.
 
 ## Choosing settings for your setup
 

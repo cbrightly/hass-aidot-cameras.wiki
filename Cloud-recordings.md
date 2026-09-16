@@ -37,8 +37,11 @@ VAAPI/QSV hardware encoder is available it is used, falling back to libx264.
 The view takes only `device` + `event`; it resolves the (short-lived, signed)
 CloudFront URL **server-side** from the AiDot cloud and never trusts a
 client-supplied URL. It carries no Home Assistant auth token (the media-browser
-`<video>` request cannot send one) - access is gated by the unguessable event
-UUID.
+`<video>` request cannot send one), so each playback link is signed instead: an
+HMAC over the device, event and an expiry time. A link from the Media browser is
+valid for six hours and a link inside a notification for a week. The signing key
+is kept in Home Assistant's storage, so links keep working across a restart. A
+link with a bad or expired signature is refused (HTTP 403).
 
 ## Troubleshooting
 
