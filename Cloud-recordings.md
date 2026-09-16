@@ -43,6 +43,17 @@ valid for six hours and a link inside a notification for a week. The signing key
 is kept in Home Assistant's storage, so links keep working across a restart. A
 link with a bad or expired signature is refused (HTTP 403).
 
+## Nothing shows up
+
+If a camera has an active plan but its cloud recordings stay empty - and motion
+notifications never fire either - check **whose account Home Assistant is signed
+in with**. AiDot only populates the cloud event and recording lists for the
+account that **owns the home**. An account the home is merely *shared to* (a
+member) reads empty lists for both, even while the owner's phone in the app
+shows everything. It is an account-role limit on AiDot's side, not a fault in
+the integration: sign Home Assistant in with the **home-owner** account - the
+one the cameras were originally added under.
+
 ## Troubleshooting
 
 If clips show blank or won't play, the most common cause is an inactive cloud

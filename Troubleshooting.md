@@ -255,6 +255,15 @@ AiDot mobile app to confirm the camera's cloud plan is active. See
 4. If events consistently never arrive, **reload** the integration: the
  **Reload** button on the AiDot device, the entry's `...` menu, or **Settings ->
    Devices & Services -> AiDot**.
+5. **Check whose account Home Assistant is signed in with.** Motion events come
+   from the camera's cloud event list, and that list is only populated for the
+   account that **owns the home** - a member the home is *shared to* reads an
+   empty list and so gets no motion events, no notifications, and no cloud
+   recordings, even though the owner's phone in the AiDot app shows all three.
+   This is an account-role limit on AiDot's side, not a fault in the
+   integration. If motion never fires but the app shows events, sign Home
+   Assistant in with the **home-owner** account (the one the cameras were added
+   under). See also [Cloud recordings](Cloud-recordings#nothing-shows-up).
 
 ## Authentication error / integration keeps reloading
 

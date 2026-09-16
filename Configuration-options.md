@@ -42,6 +42,11 @@ not interrupted.
 > and those settings are mirrored controls. So the notification *channel* is
 > independent of the app; the events that feed it are the same events the app
 > would see.
+>
+> If notifications never fire at all, the most common cause is an account
+> one: the cloud event list is only populated for the home **owner**, so a
+> member the home is shared to gets none - see
+> [Troubleshooting](Troubleshooting#motion-events-are-not-firing).
 
 ### Targets and wording
 
