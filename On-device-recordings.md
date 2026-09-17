@@ -6,7 +6,7 @@ plan and no internet - it asks the camera directly.
 
 Recordings are **listed, not played**. Pulling video off the card is a protocol
 this integration has not exercised, so the entries are not playable. Cloud clips
-*are* playable - see [Cloud recordings](Cloud-recordings).
+*are* playable - see [Cloud recordings](Cloud-recordings). Tapping an entry does not play it; it tells you the recording is on the SD card and to open it in the AiDot app to watch.
 
 ## What the folder is called tells you the state
 
