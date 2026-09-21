@@ -24,5 +24,6 @@
 
 **Help**
 - [Troubleshooting](Troubleshooting)
+- [What go2rtc exposes](What-go2rtc-exposes)
 - [Known limitations](Known-limitations)
 - [FAQ](FAQ)

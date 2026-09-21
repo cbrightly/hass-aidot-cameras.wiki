@@ -17,6 +17,8 @@ and is bundled with Home Assistant 2026. Without it, cameras still stream but fa
 back to higher-latency HLS. Lights need neither go2rtc nor ffmpeg. See
 [Installation](Installation).
 
+Registering a camera with go2rtc also makes it pullable as plain RTSP by anything that can reach go2rtc, with no Home Assistant login. See [What go2rtc exposes](What-go2rtc-exposes).
+
 **Why does the first view of a camera take so long?**
 A cold (idle) camera runs a proprietary handshake before video appears. The
 camera starts sending video in about 2.6-2.9 s on a mains standard model,
