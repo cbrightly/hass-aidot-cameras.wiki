@@ -29,7 +29,7 @@ single biggest improvement to perceived load speed.
 ```yaml
 type: custom:advanced-camera-card
 cameras:
-  - camera_entity: camera.bedroom_m3_pro
+  - camera_entity: camera.front_door
 live:
   # Use the native Home Assistant path. This integration hands HA a go2rtc
   # RTSP source, so the `ha` provider already serves go2rtc WebRTC (low-latency
@@ -70,7 +70,7 @@ single-camera cards:
 ```yaml
 type: custom:advanced-camera-card
 cameras:
-  - camera_entity: camera.bedroom_m3_pro
+  - camera_entity: camera.front_door
 live:
   provider: ha
   auto_play: [visible]

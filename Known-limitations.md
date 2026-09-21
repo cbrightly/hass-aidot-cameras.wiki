@@ -55,12 +55,21 @@
   request. The view waits it out - showing Connecting and then Buffering -
   instead of failing, and gives up after about a minute if the camera really is
   unreachable. There is no setting that makes a sleeping camera wake faster.
-- **Recordings and HLS can fail on a COLD battery camera while the live view
-  works.** They are different paths with very different budgets: the live view
-  waits up to 75 s for the camera, but Home Assistant caps `camera.record` and
-  HLS at 10 s, which a cold battery camera cannot beat. A cold `camera.record`
-  can also fail with a muxer error about non-monotonic timestamps. Warm, the
-  same camera records fine. Open the camera's live view first, then record.
+- **Recordings and HLS can fail on a COLD camera while the live view works.**
+  They are different paths with very different budgets: the live view waits up
+  to 75 s for the camera, but Home Assistant caps `camera.record` and HLS at
+  10 s, and a camera that has to be woken and handshaked cannot always beat
+  that. A cold `camera.record` can also fail with a muxer error about
+  non-monotonic timestamps. Warm, the same camera records fine. Open the
+  camera's live view first, then record.
+
+  Battery cameras are always cold, so they meet this most often. A **mains**
+  camera meets it too if you have given it a warm-hold window (see
+  [Configuration options](Configuration-options)): once that window expires the
+  next view is a cold start like any other. Measured 2026-09-20 on a standard
+  mains camera left idle past its window, the first two HLS opens failed and the
+  third succeeded, while the live view was fine throughout. The default
+  warm-hold of `0` keeps mains cameras warm and avoids this entirely.
 
 - **One live viewer per camera (AiDot-app contention).** Each camera serves a
   single live session at a time; the AiDot app and Home Assistant cannot both
