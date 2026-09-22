@@ -24,23 +24,34 @@ appears:
 
 | Camera type | Cold open |
 |---|---|
-| Mains, standard (DTLS) models | **~2.6 - 2.9 s** |
-| Mains, SDES models (PTZ / spotlight) | **~2.5 - 3.6 s** |
-| Battery (L2) models, from idle | **~6 - 9 s** |
+| Mains, standard (DTLS) models | **~2.4 - 3.3 s** |
+| Mains, SDES models (PTZ / spotlight) | **~2.3 - 2.8 s** |
+| Battery (L2) models, from idle | **~3 - 6 s** |
 
 These are how long the camera takes to start sending video, read from the
-integration's own log on a live install (re-measured 2026-09-07). A **warm**
-view starts immediately, because the session is already open. What you see on a
-dashboard adds Home Assistant's own stream pipeline on top, which depends on
-your card - see [Dashboard cards](Dashboard-cards). One install on one network:
-treat these as the shape to expect, not a guarantee.
+integration's own log on a live install: the middle 80% of about 300 cold
+opens, 2026-09-15 to 16. An earlier and much smaller read on 2026-09-07 put
+battery cameras at 6-9 s; the larger sample is the one to trust, and the
+figures here now match the README rather than contradicting it.
+
+A **warm** view starts immediately, because the session is already open. What
+you see on a dashboard adds Home Assistant's own stream pipeline on top, which
+depends on your card - see [Dashboard cards](Dashboard-cards). One install on
+one network: treat these as the shape to expect, not a guarantee.
+
+These are also the figures for the **default** streaming path. With the
+experimental [direct publish](Configuration-options) option on, the stream
+reaches go2rtc sooner - measured side by side on seven cameras, most of all on
+the standard models. That is a different measurement (when go2rtc has the
+stream, not when the camera starts sending), so it is not a row in this table.
 
 A battery camera's first view is almost entirely the camera waking up, and that
 wake is variable: on one camera across one day it announced itself anywhere
-from 1 s to 33 s after the request. Most first views land in the range
-above; an occasional one takes considerably longer, and the view waits it out -
-showing **Connecting** and then **Buffering** - rather than failing. A camera
-that really is unreachable gives up after about a minute.
+from 1 s to 33 s after the request (measured 2026-09-07; the spread, not the
+median, is the point). Most first views land in the range above; an occasional
+one takes considerably longer, and the view waits it out - showing
+**Connecting** and then **Buffering** - rather than failing. A camera that
+really is unreachable gives up after about a minute.
 
 Nothing wakes a battery camera unless you are watching it. The thumbnail on a
 dashboard card comes from the cloud, the periodic sensor refresh skips battery

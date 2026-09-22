@@ -21,8 +21,8 @@ Registering a camera with go2rtc also makes it pullable as plain RTSP by anythin
 
 **Why does the first view of a camera take so long?**
 A cold (idle) camera runs a proprietary handshake before video appears. The
-camera starts sending video in about 2.6-2.9 s on a mains standard model,
-2.5-3.6 s on a mains SDES model (PTZ / spotlight), and 6-9 s on a battery model,
+camera starts sending video in about 2.4-3.3 s on a mains standard model,
+2.3-2.8 s on a mains SDES model (PTZ / spotlight), and 3-6 s on a battery model,
 where nearly all of it is the camera waking. A warm view starts immediately.
 What you see on a dashboard adds Home Assistant's own stream pipeline on top -
 see [Cameras](Cameras#connection-timing-cold-start).
