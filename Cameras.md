@@ -126,7 +126,7 @@ assumed, so it appears wherever it is reported.
 2.23.0 offered the duration everywhere and was wrong to; 2.23.1 fixes it and
 removes the stale control from your entity list.
 
-**Light behavior** — Constant or Flash — is the third setting, added in 2.24.0.
+**Light behavior** - Constant or Flash - is the third setting, added in 2.24.0.
 It appears on the same cameras as the duration.
 
 It was missing for a while because the write was acknowledged and the value

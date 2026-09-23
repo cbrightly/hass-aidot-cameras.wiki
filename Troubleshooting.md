@@ -218,6 +218,35 @@ Home Assistant keeps the entity until you delete it.
 
 Delete the stale entity if it lingers after updating.
 
+## Live view plays in slow motion (about a tenth of real speed)
+
+**Fixed in integration 2.30.4 - update.** This is a different fault from the
+buffering one below, even though both read as "slow".
+
+The Picture / Picture Glance card opens Home Assistant's built-in HLS dialog,
+which only accepts AAC audio. The integration used to register an
+`ffmpeg:<stream>#audio=aac` source with go2rtc so that dialog had sound. Some
+go2rtc builds stamp that transcode's timestamps on a 90 kHz clock while
+advertising `MPEG4-GENERIC/8000`, so the audio arrived stretched about
+elevenfold - and because players sync video to audio, the video crawled to
+match. It affected every camera and every model, and nothing was logged as an
+error.
+
+To confirm it on a version before 2.30.4, capture the same stream twice over
+the same wall-clock window and compare how long each result *claims* to be:
+
+```
+ffmpeg -rtsp_transport tcp -i "rtsp://<host>:8554/aidot_<id>?audio=pcma" -c copy pcma.mkv   # ~15 s for 15 s
+ffmpeg -rtsp_transport tcp -i "rtsp://<host>:8554/aidot_<id>?audio=aac"  -c copy aac.mkv    # ~163 s for 15 s
+```
+
+From 2.30.4 the AAC source is no longer offered, so the dialog plays at the
+right speed and is **silent**. Use a WebRTC card
+([Dashboard cards](Dashboard-cards)) if you want sound - those carry the
+camera's own audio untouched. Moving to a different card does not fix the speed
+on an older version, because a downstream go2rtc prefers the same AAC source
+and relays the bad timestamps unchanged.
+
 ## Stream is slow / buffers like HLS instead of WebRTC
 
 Live view is served over **go2rtc WebRTC** (low-latency) whenever go2rtc is

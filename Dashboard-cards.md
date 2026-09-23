@@ -16,6 +16,12 @@ The default **Picture** / **Picture Glance** card shows a periodically-refreshed
 dialog - and that dialog uses Home Assistant's **HLS** player, so the first frame
 is several seconds away.
 
+> **Sound lives on the WebRTC path.** Home Assistant's built-in HLS
+> more-info dialog (what the Picture cards open) plays without audio; the
+> cards below carry the camera's own audio. See
+> [Live view plays in slow motion](Troubleshooting#live-view-plays-in-slow-motion-about-a-tenth-of-real-speed)
+> for why.
+
 ## Recommended: Advanced Camera Card
 
 For a genuinely fast, always-live tile, use the HACS
