@@ -1,25 +1,40 @@
 # Configuration options
 
-After the integration is set up, open **Settings -> Devices & Services -> AiDot ->
-Configure** to adjust its behaviour. From **2.19.0** that opens a menu with three
-pages: **Streaming and connection**, **Motion notifications - targets and
-wording**, and **Motion notifications - per camera**. **All options have sensible
-defaults and most users never need to change them.**
+After the integration is set up, open **Settings -> Devices & Services -> AiDot
+Cameras -> Configure** to adjust its behaviour. That opens a menu with four
+pages (from **2.34.4**; it was three before, with the audio settings on the
+streaming page): **Live view and connection**, **Audio and recordings**,
+**Motion notifications - targets and wording**, and **Motion notifications -
+per camera**. **All options have sensible defaults and most users never need to
+change them.**
 
-## Streaming and connection
+> When a default changes in a release (2.35.0 turned three options on by
+> default), a choice you have already saved in the options is kept.
+
+## Live view and connection
 
 | Option | Default | What it does |
 |---|---|---|
-| **Connection mode** | Automatic (recommended) | How cameras connect. **Automatic - LAN preferred, relay fallback** offers every path and prefers the LAN, keeping the cloud relay as a fallback - cameras on the same LAN connect directly, and only a camera with no direct route rides the relay. **LAN only** skips the relay for a faster (~1 s vs ~3-4 s) start, but a camera that cannot reach Home Assistant directly will not connect (battery cameras keep the relay regardless - it is their only path back from a cloud wake). Each camera reports the path in use under Diagnostics as `media_path`. |
+| **Camera stream port base** | 18600 | Base local port for serving camera streams to Home Assistant / go2rtc (each camera uses `base`..`base+399`). With direct publish on (the default) only a standard (DTLS) camera that cannot publish straight into go2rtc still uses it. Change only if it conflicts with another service. |
+| **Connection mode** | Automatic - LAN preferred, relay fallback (recommended) | How cameras connect. **Automatic - LAN preferred, relay fallback** offers every path and prefers the LAN, keeping the cloud relay as a fallback - cameras on the same LAN connect directly, and only a camera with no direct route rides the relay. **LAN only** skips the relay for a faster (~1 s vs ~3-4 s) start, but a camera that cannot reach Home Assistant directly will not connect (battery cameras keep the relay regardless - it is their only path back from a cloud wake). Each camera reports the path in use under Diagnostics as `media_path`. |
+| **Pin camera video to H.264** | On | Stops a camera switching itself to H.265 mid-session. Some cameras ignore the requested codec and answer with H.265 at a much larger frame size; players that use Media Source Extensions - the Home Assistant iOS app among them - may then show only about one frame per keyframe. On by default since **2.35.0**. Turn it off only for a camera that can encode nothing but H.265, which would otherwise have nothing to send. |
+| **SDES fast connect (faster signaling, on by default)** | On | Matches the official app: skips the livePlayResp wait and goes straight to the video handshake, so SDES (battery) cameras start ~4.5 s sooner. The PTZ camera is excluded automatically (its handshake needs the slower path). If a live view ever drops to a snapshot on a specific camera, turn this off. |
 | **Mains camera warm-hold (seconds)** | 0 (always warm) | How long a mains-powered camera's live session is kept warm after the last viewer leaves, so re-opening it is instant instead of paying the full cold-start handshake. The default `0` keeps it warm forever - views are instant around the clock. Set a positive window (for example `300` = 5 min) to let unwatched cameras go dormant; a dormant camera reconnects on view in roughly 3 s on a mains camera (see [Cameras](Cameras#connection-timing-cold-start) for current per-model timings). **A camera that stops sending video when unwatched cannot be held warm at all** - it is detected as stalled and reconnected repeatedly - so give those a positive window rather than the default. Each warm camera keeps decrypting, which costs host CPU. Battery cameras ignore this and warm on motion instead, to preserve battery. |
 | **Warm camera sessions at startup** | On | Opens a session on every mains camera in the background at startup (staggered so the handshakes don't collide), so the first view after a restart is instant instead of paying the cold start (about 3 s on a mains camera; battery models are slower and are excluded anyway). Battery cameras are excluded. |
-| **SDES camera audio** | On | Includes audio in SDES camera streams (battery models and the mains PTZ), matching the official app. On by default: the stream feeds the audio encoder a continuous silence base so audio from battery cameras plays smoothly. Turn off only if you don't want camera audio. |
-| **Camera audio gain (dB)** | -8 | Volume trim for SDES camera audio. The camera microphone runs hot, so the default tames it. Raise toward `0` (or positive) if audio is too quiet; lower if it clips. |
-| **SDES fast connect** | On | Skips the livePlayResp/echo waits and goes straight to the video handshake, so SDES cameras start ~4.5 s sooner - matching the official app. The PTZ camera is excluded automatically (its handshake needs the slower path). If a live view ever drops to a snapshot on a specific camera, turn this off. |
 | **Local camera control** | Off | Routes camera *settings* writes (LED, motion detection, night vision, sensitivity, volume, PTZ tracking) over the LAN instead of the cloud, for eligible mains-powered cameras, with automatic cloud fallback. Does not affect video. Battery cameras are skipped automatically. Takes effect after a restart. |
-| **Camera stream port base** | 18600 | Base local port used to serve camera streams to Home Assistant / go2rtc (each camera uses `base`..`base+399`). Change only if it conflicts with another service. |
-| **Pin camera video to H.264** | Off | Stops a camera switching itself to H.265 mid-session. Some cameras ignore the requested codec and answer with H.265 at a much larger frame size; players that configure themselves from the stream once - the Home Assistant iOS app among them - may then show only about one frame per keyframe. Turn this on if live view is very choppy on one camera but fine on others. Off by default, because a camera that can only encode H.265 would have nothing left to send. |
-| **Direct publish into go2rtc (experimental)** | Off | Sends each camera's video and audio straight into go2rtc from the integration's own process, with no ffmpeg in between, for every camera model (standard cameras stop using a local serve port). Fewer moving parts and no audio transcoding for live view. Live WebRTC views carry the camera's own audio; Home Assistant's built-in HLS dialog plays **without** sound (see [Live view plays in slow motion](Troubleshooting#live-view-plays-in-slow-motion-about-a-tenth-of-real-speed) for why the AAC copy it would need was dropped). A camera that negotiates H.265 keeps the ffmpeg path automatically, because publishing H.265 has not been exercised on real camera firmware yet. Off by default while it is being validated - turning it on and off is safe and takes effect on the next view. |
+
+## Audio and recordings
+
+Its own page from **2.34.4**; before that these settings sat on the streaming
+page.
+
+| Option | Default | What it does |
+|---|---|---|
+| **SDES camera audio (on by default)** | On | Includes audio in SDES camera streams (battery models and the mains PTZ), matching the official app. On by default: the stream feeds the audio encoder a continuous silence base so audio from battery cameras plays smoothly. Turn off only if you don't want camera audio. |
+| **Camera audio gain (dB)** | -8 | Volume trim for SDES camera audio. The camera microphone runs hot, so the default tames it. Raise toward `0` (or positive) if audio is too quiet; lower if it clips. |
+| **Audio in HLS and recordings** | On | Also publishes an AAC copy of each camera's audio, encoded in-process, so Home Assistant's own HLS dialog (the Picture cards) and `camera.record` recordings have sound; WebRTC views already carry the camera's audio. Applies to cameras that publish directly: every SDES camera, and standard cameras with direct publish on. Costs about 2-3% of one CPU core per streaming camera. On by default since **2.30.8**; turn it off to save that, or if a camera's HLS audio misbehaves. |
+| **In-sync audio for recordings** | On | Home Assistant's HLS dialog and recordings read the camera's stream straight from this integration, with sound and picture on one clock, instead of through go2rtc - where a recording that starts while the camera is already streaming can have its sound up to about 0.75 s behind the picture. Live WebRTC views are unchanged. Needs **Direct publish into go2rtc** and **Audio in HLS and recordings** on (all three are on by default since **2.35.0**). SDES cameras (the battery and PTZ models) take part too: this also pins their video to H.264, as **Pin camera video to H.264** does, because a session that answers in H.265 cannot feed this stream. |
+| **Direct publish into go2rtc** | On | Publishes each camera's video and audio straight into go2rtc without an ffmpeg process in between. SDES cameras (battery and PTZ models) always publish; standard (DTLS) cameras publish too when the integration can reach go2rtc's API, and with Home Assistant's bundled go2rtc they keep the local serve port. Fewer moving parts; live WebRTC views carry the camera's own audio, untranscoded, and the HLS dialog and recordings get it through **Audio in HLS and recordings**. A session that answers in H.265 keeps the ffmpeg path, and a standard camera publishes only when the integration can reach go2rtc directly - with Home Assistant's bundled go2rtc it keeps the local serve. On by default since **2.35.0**; turn it off to go back to an ffmpeg process per camera. |
 
 ## Motion notifications
 
@@ -58,6 +73,7 @@ not interrupted.
 | **Cooldown per camera (seconds)** | 60 | After a notification for a camera, further motion from that camera is not sent for this long. A **person** detection still gets through a cooldown that plain motion started. `0` disables the cooldown. |
 | **Notification title** | `{camera}: {event_title}` | Placeholders: `{camera}`, `{event}` (motion/person), `{event_title}` (Motion/Person), `{time}` (the event's local time), `{device_id}`. |
 | **Notification message** | `{event_title} detected at {time}` | Same placeholders as the title. |
+| **Open the clip inside the Home Assistant app (experimental)** | Off | When a notification is tapped, play the event's clip on a page inside the Home Assistant app. Off: the tap opens the clip's own link, which the iPhone app opens in Safari. From **2.34.0**. |
 
 ### Per camera
 
@@ -68,8 +84,9 @@ Pick a camera, then:
 | **Send a notification for** | Off | **Off**: never. **All motion and person events**. **Person only**: only when the camera reports a person. |
 | **Targets for this camera** | (use defaults) | Overrides the default targets for this camera only. Leave empty to use the defaults. |
 
-Each notification carries the event's still image; tapping it opens the clip in
-the companion app through the integration's own player. Repeated notifications
+Each notification carries the event's still image; tapping it opens the clip's
+own link (the iPhone app opens it in Safari), or a page inside the companion app
+with **Open the clip inside the Home Assistant app** on. Repeated notifications
 for the same camera replace each other instead of piling up.
 
 > The clip link inside a notification is valid for a week, including across

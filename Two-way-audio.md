@@ -25,8 +25,10 @@ receives the decoded PCM stream.
 
 ## Notes
 
-- The camera must be **streaming** for audio to reach it - `aidot.talk` rides the
-  active stream session. Open the live view first (see [Cameras](Cameras)).
+- The camera does **not** have to be streaming: `aidot.talk` reuses the live
+  session when one is open, and otherwise opens its own temporary session and
+  closes it afterwards. On an idle camera allow for the cold-start delay
+  described in [Cameras](Cameras); a battery camera has to wake first.
 - `max_seconds` is a safety cap; the clip stops at whichever comes first, the end
   of the audio or the cap.
 

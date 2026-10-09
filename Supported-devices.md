@@ -4,7 +4,9 @@
 |---|---|---|
 | **Wi-Fi light** | Any AiDot / Leedarson RGB, RGBW, CCT, or dimmable-white bulb | `light` - on/off, brightness, color, color temperature |
 | **IPC camera** | M3 Pro (LK.IPC.A000088), L2 battery (LK.IPC.A001513), PTZ model (LK.IPC.A001064) | See camera entities below |
-| **Gateway / hub** | AiDot Smart Home Hub (G152US, Mini Hub) | Appears as a device; no standalone entities |
+
+In Home Assistant the cameras and lights nest under one **AiDot account**
+device; that is the only "hub" the integration creates.
 
 Any AiDot or Leedarson device not listed here should still work - the table
 reflects only what has been **explicitly confirmed**. If you have a working model
@@ -19,7 +21,7 @@ so it can be added.
 | `event.motion` | Fires on motion or person detection (`motion` / `person` event types) | Enabled |
 | `binary_sensor.occupancy` | True while the most recent motion event is recent | Enabled |
 | `sensor.battery` | Battery percentage (battery-powered models) | Disabled |
-| `sensor.sd_card_status` | SD card health | Disabled |
+| `sensor.sd_card_status` | **SD card** - whether a card is fitted: `Card in slot` / `Slot empty` | Disabled |
 | `sensor.wifi_rssi` | Camera Wi-Fi signal strength (dBm) - handy for diagnosing a buffering/jittery camera | Disabled |
 | `switch.motion_detection` | Enable / disable motion detection | Enabled |
 | `switch.status_led` | Camera status LED | Enabled |
@@ -52,7 +54,7 @@ so it can be added.
 | `switch.<camera>_baby_cry_detection` | Baby-cry detection - from 2.19.8 | Enabled |
 | `sensor.<camera>_wifi_network` | The Wi-Fi network the camera is joined to - from 2.19.8 | Disabled |
 | `sensor.<camera>_sd_card_total` / `_sd_card_used` | SD card capacity as the camera reports it, **without a unit** - from 2.19.8 | Disabled |
-| PTZ buttons | Move stop plus only the directions the camera advertises - a pan-only model such as the A001064 spotlight gets left/right and no tilt or zoom | Disabled |
+| PTZ buttons | Stop plus only the directions the camera advertises - the A001064 advertises pan only, so it gets left / right / stop and no tilt or zoom buttons. See [PTZ control](PTZ-control) | Disabled |
 
 ### Sound detection (2.19.8)
 
@@ -80,7 +82,7 @@ Three things worth knowing:
 
 > Entities marked **Disabled** are created but not enabled by default. Enable
 > them from the device page if you need them (e.g. `sensor.battery` on a
-> battery model, or the PTZ buttons on a pan/tilt camera).
+> battery model, or the PTZ buttons on a PTZ camera).
 
 ## Data updates
 

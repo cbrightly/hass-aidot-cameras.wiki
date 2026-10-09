@@ -8,9 +8,13 @@ sense. For specific topics see [PTZ control](PTZ-control),
 ## How live streaming works
 
 When go2rtc is reachable, live view is served over **go2rtc WebRTC**, which is
-low-latency once connected. The integration registers each camera's local serve
-with go2rtc and hands Home Assistant the go2rtc RTSP URL. If go2rtc is
-unavailable, it falls back to Home Assistant's **HLS** pipeline (higher latency).
+low-latency once connected. Each camera publishes its video and audio straight
+into go2rtc from the integration's own process (**Direct publish into go2rtc**,
+on by default since 2.35.0), and the integration hands Home Assistant the
+go2rtc RTSP URL. A standard (DTLS) camera is served on a local port and
+registered with go2rtc only when the integration cannot reach go2rtc directly,
+as with Home Assistant's bundled go2rtc. If go2rtc is unavailable, it falls
+back to Home Assistant's **HLS** pipeline (higher latency).
 
 Media flows **LAN-direct** when the camera is on the same network as Home
 Assistant. When they are on different networks, media is relayed through the
@@ -39,11 +43,12 @@ you see on a dashboard adds Home Assistant's own stream pipeline on top, which
 depends on your card - see [Dashboard cards](Dashboard-cards). One install on
 one network: treat these as the shape to expect, not a guarantee.
 
-These are also the figures for the **default** streaming path. With the
-experimental [direct publish](Configuration-options) option on, the stream
-reaches go2rtc sooner - measured side by side on seven cameras, most of all on
-the standard models. That is a different measurement (when go2rtc has the
-stream, not when the camera starts sending), so it is not a row in this table.
+These figures are when the camera starts sending. With
+[direct publish](Configuration-options) (on by default since 2.35.0) the
+stream reaches go2rtc sooner than it did through an ffmpeg process - measured
+side by side on seven cameras, most of all on the standard models. That is a
+different measurement (when go2rtc has the stream,
+not when the camera starts sending), so it is not a row in this table.
 
 A battery camera's first view is almost entirely the camera waking up, and that
 wake is variable: on one camera across one day it announced itself anywhere
@@ -157,6 +162,8 @@ retries silently, so a brief delay before a stream loads is normal.
 
 ## Commands that need an active stream
 
-PTZ moves and two-way audio ride the **active stream session** - the camera must
-be streaming for them to reach it. Open the live view first, then issue the
-command. See the linked pages for each.
+PTZ moves ride the **active stream session** - the camera must be streaming for
+them to reach it. Open the live view first, then issue the command. Two-way
+audio does not need one: `aidot.talk` reuses the live session when one is open
+and otherwise opens its own temporary session and closes it afterwards. See the
+linked pages for each.

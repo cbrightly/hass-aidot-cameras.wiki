@@ -16,9 +16,11 @@ The default **Picture** / **Picture Glance** card shows a periodically-refreshed
 dialog - and that dialog uses Home Assistant's **HLS** player, so the first frame
 is several seconds away.
 
-> **Sound lives on the WebRTC path.** Home Assistant's built-in HLS
-> more-info dialog (what the Picture cards open) plays without audio; the
-> cards below carry the camera's own audio. See
+> **Sound.** The cards below carry the camera's own audio, untranscoded. Home
+> Assistant's built-in HLS more-info dialog (what the Picture cards open) has
+> sound too, by default since 2.30.8, through the **Audio in HLS and
+> recordings** option ([Configuration options](Configuration-options)); it was
+> silent from 2.30.4 to 2.30.7 - see
 > [Live view plays in slow motion](Troubleshooting#live-view-plays-in-slow-motion-about-a-tenth-of-real-speed)
 > for why.
 

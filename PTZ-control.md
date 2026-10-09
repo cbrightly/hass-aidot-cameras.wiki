@@ -1,6 +1,8 @@
 # PTZ control (pan / tilt / zoom)
 
-PTZ cameras (model **A001064**) expose two ways to move the camera.
+PTZ cameras expose two ways to move the camera. The buttons follow the
+direction codes the camera advertises; the reference model (**A001064**)
+advertises pan only, so it gets left / right / stop.
 
 > **PTZ commands ride the active stream session**, so the camera must be
 > streaming - open the live view first. Use `stop` to halt continuous motion.
@@ -10,15 +12,17 @@ PTZ cameras (model **A001064**) expose two ways to move the camera.
 Only the buttons the camera actually supports are created (and they are
 **disabled by default** - enable them from the device page):
 
-- A pan-only camera gets `_left` / `_right` / `_stop`.
-- A full pan-tilt camera also gets `_up` / `_down`.
+- A pan-only camera - the A001064 - gets `_left` / `_right` / `_stop`.
+- `_up` / `_down` appear only on a camera that advertises tilt.
 - Zoom buttons appear only if the camera advertises zoom capability.
 
 Good for automations and quick taps.
 
 ## 2. The `aidot.ptz` service
 
-One call for any direction; handy in scripts and as a dashboard card's tap target.
+One call for any direction; handy in scripts and as a dashboard card's tap
+target. The service accepts tilt and zoom too, for a camera that advertises
+them; on the A001064 only `left`, `right` and `stop` move it.
 
 ```yaml
 service: aidot.ptz
@@ -42,22 +46,15 @@ camera instead of opening a dialog.
 commands have an active channel. While the stream is connecting the card shows
 the camera's latest event thumbnail as a poster (no blank tile).
 
+The example uses the three buttons the A001064 has. Add `_up` / `_down` and
+`_zoom_in` / `_zoom_out` elements in the same shape only if your camera
+advertises tilt or zoom and so has those buttons.
+
 ```yaml
 type: picture-elements
 camera_image: camera.outdoor_ptz
 camera_view: live
 elements:
-  # D-pad
-  - type: icon
-    icon: mdi:arrow-up-bold
-    style: {top: 12%, left: 50%, transform: translate(-50%,-50%), color: white}
-    tap_action: {action: perform-action, perform_action: button.press,
-                 target: {entity_id: button.outdoor_ptz_ptz_up}}
-  - type: icon
-    icon: mdi:arrow-down-bold
-    style: {top: 88%, left: 50%, transform: translate(-50%,-50%), color: white}
-    tap_action: {action: perform-action, perform_action: button.press,
-                 target: {entity_id: button.outdoor_ptz_ptz_down}}
   - type: icon
     icon: mdi:arrow-left-bold
     style: {top: 50%, left: 8%, transform: translate(-50%,-50%), color: white}
@@ -68,17 +65,11 @@ elements:
     style: {top: 50%, left: 92%, transform: translate(-50%,-50%), color: white}
     tap_action: {action: perform-action, perform_action: button.press,
                  target: {entity_id: button.outdoor_ptz_ptz_right}}
-  # Zoom
   - type: icon
-    icon: mdi:magnify-plus
-    style: {bottom: 8%, left: 38%, transform: translate(-50%,50%), color: white}
+    icon: mdi:stop-circle-outline
+    style: {bottom: 8%, left: 50%, transform: translate(-50%,50%), color: white}
     tap_action: {action: perform-action, perform_action: button.press,
-                 target: {entity_id: button.outdoor_ptz_ptz_zoom_in}}
-  - type: icon
-    icon: mdi:magnify-minus
-    style: {bottom: 8%, left: 62%, transform: translate(-50%,50%), color: white}
-    tap_action: {action: perform-action, perform_action: button.press,
-                 target: {entity_id: button.outdoor_ptz_ptz_zoom_out}}
+                 target: {entity_id: button.outdoor_ptz_ptz_stop}}
 ```
 
 For a polished joystick/D-pad in the fullscreen view, the HACS **Advanced Camera

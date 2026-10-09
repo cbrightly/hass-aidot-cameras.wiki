@@ -119,6 +119,9 @@ actions:
       max_seconds: 10
 ```
 
-> `aidot.talk` and PTZ require an active stream. If an automation runs against an
-> idle camera, start the stream first (`camera.turn_on`) and allow for the
-> cold-start delay described in [Cameras](Cameras).
+> PTZ requires an active stream. If an automation runs it against an idle
+> camera, start the stream first (`camera.turn_on`) and allow for the
+> cold-start delay described in [Cameras](Cameras). `aidot.talk` does not need
+> one - it reuses the live session when there is one and otherwise opens its
+> own temporary session - but an idle camera still pays that cold start before
+> the clip plays.

@@ -28,8 +28,9 @@ What you see on a dashboard adds Home Assistant's own stream pipeline on top -
 see [Cameras](Cameras#connection-timing-cold-start).
 
 A battery camera's figure is almost all camera wake-up time, and it varies - an
-occasional first view takes considerably longer than 13 s. The view waits it out
-rather than failing. See [Cameras](Cameras#connection-timing-cold-start).
+occasional first view takes considerably longer than the range above. The view
+waits it out rather than failing. See
+[Cameras](Cameras#connection-timing-cold-start).
 
 **Why can't Home Assistant connect while the AiDot app is open?**
 Each camera serves only **one live session at a time**. Close the live view in

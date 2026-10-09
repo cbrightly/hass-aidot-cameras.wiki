@@ -1,8 +1,9 @@
 # Services reference
 
 The integration registers two camera services. Both target an `aidot` camera
-entity and both require the camera to be **streaming** - open the live view
-first.
+entity. `aidot.ptz` requires the camera to be **streaming** - open the live
+view first. `aidot.talk` does not: it reuses the live session when one is open
+and otherwise opens its own temporary session and closes it afterwards.
 
 ## `aidot.talk` - two-way audio
 
@@ -26,11 +27,13 @@ See [Two-way audio](Two-way-audio) for details and supported formats.
 
 ## `aidot.ptz` - pan / tilt / zoom
 
-Move a PTZ camera (model A001064).
+Move a PTZ camera. The service accepts every direction; which ones the camera
+acts on depends on what it advertises - the reference model (A001064)
+advertises pan only, so `left`, `right` and `stop` are the ones that move it.
 
 | Field | Required | Default | Description |
 |---|---|---|---|
-| `direction` | yes | - | One of `up`, `down`, `left`, `right`, `left_up`, `left_down`, `right_up`, `right_down`, `zoom_in`, `zoom_out`, `stop`. |
+| `direction` | yes | - | One of `up`, `down`, `left`, `right`, `left_up`, `left_down`, `right_up`, `right_down`, `zoom_in`, `zoom_out`, `stop`. Tilt and zoom only move a camera that advertises them. |
 | `speed` | no | 4 | Movement speed, 1 (slow) - 8 (fast). |
 
 ```yaml

@@ -5,9 +5,11 @@
 1. In HACS -> the three-dot menu (top-right) -> **Custom repositories**, add
    `https://github.com/cbrightly/hass-aidot-cameras` with type/category
  **Integration**.
-2. Search for **AiDot**, open it, **Download**, then **restart Home Assistant**.
-3. Go to **Settings -> Devices & Services -> Add Integration -> AiDot** and sign in
-   with your AiDot account (the same credentials you use in the AiDot mobile app).
+2. Search for **AiDot Cameras**, open it, **Download**, then **restart Home
+   Assistant**.
+3. Go to **Settings -> Devices & Services -> Add Integration -> AiDot Cameras**
+   and sign in with your AiDot account (the same credentials you use in the
+   AiDot mobile app).
 
 Your devices are discovered automatically after sign-in.
 

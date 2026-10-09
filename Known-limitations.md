@@ -59,9 +59,8 @@
   They are different paths with very different budgets: the live view waits up
   to 75 s for the camera, but Home Assistant caps `camera.record` and HLS at
   10 s, and a camera that has to be woken and handshaked cannot always beat
-  that. A cold `camera.record` can also fail with a muxer error about
-  non-monotonic timestamps. Warm, the same camera records fine. Open the
-  camera's live view first, then record.
+  that. Warm, the same camera records fine. Open the camera's live view first,
+  then record.
 
   Battery cameras are always cold, so they meet this most often. A **mains**
   camera meets it too if you have given it a warm-hold window (see
@@ -75,12 +74,16 @@
   single live session at a time; the AiDot app and Home Assistant cannot both
   hold the live view. Recorded clips and snapshots are unaffected.
 
-- **H.265 is not used for incoming video.** The cameras offer both H.264 and
-  H.265, and H.265 would roughly halve the bandwidth for the same quality, which
-  matters most on a weak wireless link. It is not enabled yet: H.265 describes
-  its video with a different set of parameters than H.264, and that handling has
-  to be written first. Enabling it before then would risk the same blank-picture
-  fault that H.264 had, on a less-tested path.
+- **H.265 sessions take the slower path, and the default asks for H.264.** The
+  cameras offer both codecs. A session that answers in H.265 is served through
+  the ffmpeg path rather than published straight into go2rtc, and cannot feed
+  the in-sync recording stream. The **Pin camera video to H.264** option (on by
+  default since 2.35.0) asks every camera to stay on H.264, because H.265
+  breaks players that use Media Source Extensions - the Home Assistant iOS app
+  among them shows about one frame per keyframe. The PTZ model (A001064) still
+  answers H.265 roughly one open in seven despite the pin; since library
+  1.0.0rc42 (integration 2.33) such a session is abandoned and re-opened, up to
+  twice. See [Troubleshooting](Troubleshooting).
 
 - **Hardware video decoding may not make anything faster.** Where a machine has
   decoding hardware that genuinely works it is used, but plenty of machines
@@ -99,7 +102,7 @@
   is upstream behaviour and is deliberately left alone rather than worked
   around.
 
-  The same applies to **local camera control** ("Enable local control"): devices
+  The same applies to **local camera control** ("Local camera control"): devices
   accept a local login only from the account that owns them, and refuse a
   shared-home member with a code that varies by model. Verified across ten
   devices in four model families - all ten accept the owning account and refuse

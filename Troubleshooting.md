@@ -24,7 +24,7 @@ aiortc runs unchanged on av 17 - so the integration installs normally on HA
 
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, the fix rides the library floor (currently
-`>=0.15.0`); restarting HA re-resolves the requirement and pulls it. Confirm your
+`>=1.0.0rc40`); restarting HA re-resolves the requirement and pulls it. Confirm your
 HA version under **Settings -> About**.
 
 ## Camera stream won't load in the browser
@@ -68,8 +68,8 @@ can't reach HA directly and its media isn't traversing the cloud relay. That is
 common when the camera sits on a separate VLAN or behind AP/client isolation.
 
 - If the camera **shares the Home Assistant LAN**, set **Connection mode** to
- **LAN-direct** (Settings -> Devices & Services -> AiDot -> Configure) to bypass
-  the relay.
+  **LAN only (fastest, same-network only)** (Settings -> Devices & Services ->
+  AiDot Cameras -> Configure -> Live view and connection) to bypass the relay.
 - If it **can't** share the LAN, this is a camera/network limitation rather than
   an integration bug - the relay path simply isn't carrying the media.
 
@@ -125,9 +125,6 @@ draining it, and leaving it parked in a permanently-retrying state, which is why
 the *first* view would land on a session that never delivered a frame. Hitting
 refresh appeared to fix it only because a retry happened to be mid-flight with
 media.
-
-If you turned **SDES serve mode: push into go2rtc** off to work around this, turn
-it back on - it is the recommended setting for battery cameras too.
 
 ## Mains camera re-views are slow again (they used to be instant)
 
@@ -201,7 +198,7 @@ support, they may contain it.
 
 Expected. A device the vendor cloud no longer serves goes `unavailable` here
 automatically, but its entities stay registered until you delete the device
-yourself in **Settings -> Devices & Services -> AiDot**, then pick the device
+yourself in **Settings -> Devices & Services -> AiDot Cameras**, then pick the device
 and **Delete**. Home Assistant never removes devices on its own.
 
 ## A leftover entity for a control that was removed
@@ -240,20 +237,28 @@ ffmpeg -rtsp_transport tcp -i "rtsp://<host>:8554/aidot_<id>?audio=pcma" -c copy
 ffmpeg -rtsp_transport tcp -i "rtsp://<host>:8554/aidot_<id>?audio=aac"  -c copy aac.mkv    # ~163 s for 15 s
 ```
 
-From 2.30.4 the AAC source is no longer offered, so the dialog plays at the
-right speed and is **silent**. Use a WebRTC card
-([Dashboard cards](Dashboard-cards)) if you want sound - those carry the
-camera's own audio untouched. Moving to a different card does not fix the speed
-on an older version, because a downstream go2rtc prefers the same AAC source
-and relays the bad timestamps unchanged.
+From 2.30.4 that go2rtc AAC source is no longer offered, so the dialog plays at
+the right speed; 2.30.4 to 2.30.7 left it silent. From **2.30.8** the dialog
+has sound by default through the **Audio in HLS and recordings** option
+(**Configure -> Audio and recordings**): the camera library publishes its own
+AAC track, encoded in-process with timestamps that follow the camera's own
+audio clock, and only the HLS path asks go2rtc for it. Turn the option off and
+the dialog is silent, at the right speed. WebRTC cards
+([Dashboard cards](Dashboard-cards)) carry the camera's own audio untouched
+either way. Moving to a different card does not fix the speed on an older
+version, because a downstream go2rtc prefers the same AAC source and relays the
+bad timestamps unchanged.
 
 ## Stream is slow / buffers like HLS instead of WebRTC
 
 Live view is served over **go2rtc WebRTC** (low-latency) whenever go2rtc is
-reachable; the integration registers each camera's local serve with go2rtc and
-hands Home Assistant the go2rtc RTSP URL. If go2rtc is unavailable it falls back
-to Home Assistant's HLS pipeline (higher latency) - so confirm go2rtc is running
-(above).
+reachable: each camera publishes its video and audio straight into go2rtc
+(**Direct publish into go2rtc**, on by default since 2.35.0) and the
+integration hands Home Assistant the go2rtc RTSP URL. A standard (DTLS) camera
+is served on a local port and registered with go2rtc only when the integration
+cannot reach go2rtc directly, as with Home Assistant's bundled go2rtc. If
+go2rtc is unavailable it falls back to Home Assistant's HLS pipeline (higher
+latency) - so confirm go2rtc is running (above).
 
 Note: the **first view of an idle camera always has the handshake delay** (see
 [Cameras](Cameras#connection-timing-cold-start)) before WebRTC takes over.
@@ -264,8 +269,63 @@ URL (default `http://127.0.0.1:1984`).
 
 ## "Camera must be streaming" error on PTZ or `aidot.talk`
 
-Open the live camera card in the Home Assistant UI to establish the stream
-session, then retry. PTZ and audio both ride an active WebRTC session.
+**PTZ** rides the active stream session: open the live camera card in the Home
+Assistant UI to establish it, then retry. **`aidot.talk`** does not need a live
+view - it reuses the live session when one is open and otherwise opens its own
+temporary session and closes it afterwards - so if it reports this error the
+camera could not be reached at all (asleep, off the network, or held by the
+AiDot app's live view); the error's wording predates that behaviour.
+
+## Every live view has dropped to HLS at once; the log shows `go2rtc: add stream 'aidot_...' failed http=400` for every camera
+
+go2rtc's own configuration file (`go2rtc.yaml`, the WebRTC add-on's or
+integration's) holds a stream listed twice, which makes that go2rtc (1.9.9)
+reject every registration until the duplicate is removed by hand. go2rtc saves
+each registration by reading the file, patching it and writing it back, with
+nothing guarding that cycle, so two registrations landing at once could leave
+a stream listed twice. From **2.34.3** this integration never writes two
+registrations at once, which is what tore the file (2.30.6 had only kept one
+camera's own registrations apart), and from **2.34.4** a **repair issue** in
+Settings names the condition and goes away once a registration succeeds.
+
+To fix an existing file: stop go2rtc, delete the second copy of the duplicated
+`aidot_...:` block in `go2rtc.yaml` (the key line and its `- rtsp://...` line
+below it), start go2rtc. The warning's text from library 1.0.0rc41 on quotes
+go2rtc's reason (`mapping key ... already defined`).
+
+## The PTZ camera's HLS view or recording is blank with "In-sync audio for recordings" on, while the live view works
+
+The camera answered in H.265 despite the H.264 pin (it does so in roughly one
+open in seven), and only an H.264 session can feed the in-sync stream. From
+library **1.0.0rc42** (integration 2.33 and later) such a session is abandoned
+and re-opened, up to twice; the log line is `sent video payload type 97 against
+an offer pinned to 96 ... re-opening`. If it still happens, the camera insisted
+three times in a row and the session was served as it came; the next one is
+normally fine.
+
+## A recording or HLS view started just after a camera went idle produced nothing
+
+Fixed in **2.30.6**. Update and restart.
+
+Home Assistant resolves a camera's stream source only when it creates a stream,
+and otherwise reuses the one it cached - even a stopped one. A battery camera's
+session is released 120 s after its last viewer, so a `camera.record` (or the
+Picture cards' HLS dialog) started in the next few seconds got the old stream,
+which pointed at a source no longer being published: it answered 404, never
+re-opened the camera, and the recording never wrote a file. The integration now
+replaces a cached stream whose session has ended at the moment Home Assistant
+is about to reuse it, so the camera is opened again. A stream over a live
+session is reused exactly as before.
+
+## A notification's clip starts a few seconds in, after the motion
+
+Fixed in **2.34.2**. Update; clips cached by an older version are made again.
+
+Reading the cloud's clip, the integration threw away everything it had read
+while working out the clip's format - the whole first part of the clip, about
+3 s, often with the motion that triggered the notification. 2.34.1 hid the
+blank picture this left at the start; from 2.34.2 nothing is lost (a 12 s clip
+is its full 15 s again).
 
 ## Clips in the Media Browser show blank or won't play
 
@@ -283,7 +343,7 @@ AiDot mobile app to confirm the camera's cloud plan is active. See
    event that landed just after - so motion (and occupancy) could look stuck.
 4. If events consistently never arrive, **reload** the integration: the
  **Reload** button on the AiDot device, the entry's `...` menu, or **Settings ->
-   Devices & Services -> AiDot**.
+   Devices & Services -> AiDot Cameras**.
 5. **Check whose account Home Assistant is signed in with.** Motion events come
    from the camera's cloud event list, and that list is only populated for the
    account that **owns the home** - a member the home is *shared to* reads an
@@ -301,14 +361,14 @@ refresh - that self-reload was the usual cause of "keeps reloading" and of
 motion/occupancy dropping out, so update to the latest first.
 
 If it still reloads, your AiDot credentials have likely expired or changed: go to
-**Settings -> Devices & Services -> AiDot -> Reconfigure** and re-enter them. To
+**Settings -> Devices & Services -> AiDot Cameras -> Reconfigure** and re-enter them. To
 reload on demand, use the **Reload** button on the AiDot device or the entry's
 `...` menu.
 
 ## LAN control is not attaching to cameras
 
 Enable **Local camera control** in the integration options (**Settings -> Devices
-& Services -> AiDot -> Configure**). This only works for **mains-powered** cameras;
+& Services -> AiDot Cameras -> Configure**). This only works for **mains-powered** cameras;
 battery cameras are excluded by design. Changes take effect **after restarting**
 Home Assistant. If cameras still don't attach, confirm they are on the **same
 subnet** as the Home Assistant host.

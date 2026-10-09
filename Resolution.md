@@ -95,6 +95,8 @@ included, now say it changes nothing.
 
 ## What you can still change
 
-Nothing about the stream is configurable per camera today. Streaming behaviour
-is tuned in the integration's options - see
+The one per-camera stream setting is the **Camera audio (in HA stream)** switch
+on SDES cameras (the battery models and the PTZ), which decides whether that
+camera's Home Assistant live stream carries audio. Everything else about
+streaming is tuned in the integration's options - see
 [Configuration options](Configuration-options).
