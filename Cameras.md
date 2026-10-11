@@ -87,9 +87,10 @@ already up; a fresh viewer still pays go2rtc's pipeline startup.
   > reconnects on an idle camera, give it a positive warm-hold window (120 s is
   > a reasonable start) so it goes dormant between views instead. The cost is
   > the cold-open delay above on the next view.
-- **Battery cameras**: warm-hold is ignored to preserve battery; they instead
-  warm up on **motion**, so a stream opened shortly after a motion event
-  connects quickly.
+- **Battery cameras**: warm-hold is ignored; from 2.36.0 they are never held
+  warm and are not pre-warmed on motion either - a stream opens only when
+  someone views the camera, and closes again within about half a minute of
+  the last viewer leaving.
 
 ## What the camera detects, and what it does about it
 

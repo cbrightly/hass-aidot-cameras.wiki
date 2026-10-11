@@ -24,7 +24,7 @@ aiortc runs unchanged on av 17 - so the integration installs normally on HA
 
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, the fix rides the library floor (currently
-`>=1.0.0rc40`); restarting HA re-resolves the requirement and pulls it. Confirm your
+`>=1.0.0rc45`); restarting HA re-resolves the requirement and pulls it. Confirm your
 HA version under **Settings -> About**.
 
 ## Camera stream won't load in the browser
