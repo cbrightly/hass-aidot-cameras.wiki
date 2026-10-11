@@ -5,7 +5,7 @@
 | **Wi-Fi light** | Any AiDot / Leedarson RGB, RGBW, CCT, or dimmable-white bulb | `light` - on/off, brightness, color, color temperature |
 | **IPC camera** | M3 Pro (LK.IPC.A000088), L2 battery (LK.IPC.A001513), PTZ model (LK.IPC.A001064) | See camera entities below |
 
-| **Gateway / hub** | A BLE hub on the account (a B1 Plus, say) | Listed by the account but gets **no device and no entities** here, and the lights behind it are not reachable through this integration (BLE-mesh support was dropped); the hub still works from the AiDot app |
+| **Gateway / hub** | A BLE hub on the account (a B1 Plus, say) | Listed by the account but gets **no device and no entities** here, and the lights behind it are not reachable through this integration (BLE-mesh support was dropped); the hub still works from the AiDot app. From 2.36.0 it is listed under `unclaimed` in the integration's Diagnostics, with why |
 
 In Home Assistant the cameras and lights nest under one **AiDot account**
 device; that is the only hub-shaped device the integration creates.

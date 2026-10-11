@@ -61,11 +61,14 @@ really is unreachable gives up after about a minute.
 Nothing wakes a battery camera unless you are watching it. The thumbnail on a
 dashboard card comes from the cloud, the periodic sensor refresh skips battery
 cameras, and they are excluded from the start-up warm-up that mains cameras get.
-They are warmed on a motion event, but only because the camera has already woken
-itself to record.
+From 2.36.0 a motion event does not warm one either (a notification's tap opens
+the cloud clip, not a live view), and when you close a view the camera goes back
+to sleep within about half a minute of the last viewer leaving, plus Home
+Assistant's own 30 s for the HLS dialog. Before 2.36.0 a closed view kept a
+battery camera streaming for two to two and a half minutes.
 
-Once connected, the WebRTC stream is low-latency. **Subsequent views - and views
-pre-warmed by a recent motion event - are quicker**, because the session is
+Once connected, the WebRTC stream is low-latency. **Subsequent views - and, on a mains
+camera, views pre-warmed by a recent motion event - are quicker**, because the session is
 already up; a fresh viewer still pays go2rtc's pipeline startup.
 
 ### Keeping cameras warm

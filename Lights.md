@@ -23,3 +23,13 @@ switch are reflected in Home Assistant promptly.
   [Installation](Installation)).
 - Standard Home Assistant light features apply: include them in scenes, use
   transitions, and group them as you would any other light.
+
+## A light on another network
+
+A light Home Assistant discovered at an address outside every network it is on
+(another subnet or VLAN) cannot be controlled locally. From 2.36.0, once its
+local login has failed enough times in a row, **Settings -> Repairs** shows the
+light, the address it was found at and Home Assistant's own networks. Move the
+light (or Home Assistant) onto the same network, or let the two networks route
+to each other; the issue clears by itself once a local login gets through, or
+when the light is removed.

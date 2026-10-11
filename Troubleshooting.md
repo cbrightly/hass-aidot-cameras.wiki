@@ -309,7 +309,7 @@ Fixed in **2.30.6**. Update and restart.
 
 Home Assistant resolves a camera's stream source only when it creates a stream,
 and otherwise reuses the one it cached - even a stopped one. A battery camera's
-session is released 120 s after its last viewer, so a `camera.record` (or the
+session was then released 120 s after its last viewer, so a `camera.record` (or the
 Picture cards' HLS dialog) started in the next few seconds got the old stream,
 which pointed at a source no longer being published: it answered 404, never
 re-opened the camera, and the recording never wrote a file. The integration now

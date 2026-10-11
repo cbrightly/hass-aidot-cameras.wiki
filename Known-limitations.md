@@ -46,7 +46,8 @@
   handshake runs before video appears - the camera starts sending in about
   2.4-3.3 s on a mains standard model, 2.3-2.8 s on a mains SDES model, and
   3-6 s on a battery (L2) model. A warm view starts immediately. Once connected the stream is low-latency over go2rtc
-  WebRTC; subsequent and motion-pre-warmed views are quicker. The mains
+  WebRTC; subsequent views, and motion-pre-warmed views of mains cameras, are
+  quicker. The mains
   warm-hold option keeps recently-viewed mains cameras warm. See
   [Cameras](Cameras).
 - **A battery camera's wake time varies, and an occasional first view is slow.**
