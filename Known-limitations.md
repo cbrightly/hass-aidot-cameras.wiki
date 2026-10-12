@@ -127,7 +127,7 @@
   does not say what they count, so they are shown exactly as reported rather
   than labelled bytes. See [Supported devices](Supported-devices).
 
-- **WebRTC can fail for every camera when Home Assistant's  
+- **WebRTC can fail for every camera when Home Assistant's `go2rtc:` `url:`
   points at the go2rtc the AiDot cameras publish into, if that go2rtc is 1.9.13
   or newer** (the go2rtc add-on, Frigate's, or a standalone one). Home
   Assistant's go2rtc client reads the whole stream list on every WebRTC offer
