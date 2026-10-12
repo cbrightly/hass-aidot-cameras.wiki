@@ -127,12 +127,17 @@
   does not say what they count, so they are shown exactly as reported rather
   than labelled bytes. See [Supported devices](Supported-devices).
 
-- **WebRTC can fail for every camera when Home Assistant's own go2rtc points at
-  the add-on.** Home Assistant's go2rtc client reads the whole stream list on
-  every WebRTC offer and cannot read a stream a camera publishes into (the
-  publisher has no source URL). If your `configuration.yaml` has a `go2rtc:`
-  section whose `url:` points at the WebRTC add-on, offers can fail with
-  `MissingField: url` in the log while an AiDot camera is publishing there.
-  Installs without that `url:` line are not affected. A fix is being worked
-  on. (2.37.0 and 2.37.1 caused the same failure on installs with only Home
-  Assistant's bundled go2rtc; 2.37.2 fixed that by no longer publishing there.)
+- **WebRTC can fail for every camera when Home Assistant's  
+  points at the go2rtc the AiDot cameras publish into, if that go2rtc is 1.9.13
+  or newer** (the go2rtc add-on, Frigate's, or a standalone one). Home
+  Assistant's go2rtc client reads the whole stream list on every WebRTC offer
+  and cannot read a stream a camera publishes into (the publisher has no source
+  URL), so offers fail with a `Field "url"` / `Producer` traceback while an
+  AiDot camera is publishing there. The WebRTC Camera integration's own go2rtc
+  (1.9.9) is too old for Home Assistant, so pointing `url:` at it sends every
+  camera to HLS instead. Installs without a `url:` line are not affected.
+  Workaround on Home Assistant OS or Container: remove the `url:` line and
+  restart. On Home Assistant Core, where `url:` is required: run a second
+  go2rtc for the cameras and point `AIDOT_GO2RTC_API` at it. (2.37.0 and 2.37.1
+  caused the same failure on installs with only Home Assistant's built-in
+  go2rtc; 2.37.2 fixed that by no longer publishing there.)
