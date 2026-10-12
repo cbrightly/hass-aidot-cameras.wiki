@@ -136,7 +136,10 @@
   AiDot camera is publishing there. The WebRTC Camera integration's own go2rtc
   (1.9.9) is too old for Home Assistant, so pointing `url:` at it sends every
   camera to HLS instead. Installs without a `url:` line are not affected.
-  Workaround on Home Assistant OS or Container: remove the `url:` line and
+  From 2.37.5 the integration detects this and does not publish there:
+  standard cameras are pulled instead, SDES cameras are not streamed, and
+  Settings -> Repairs says so. To get every camera back on Home Assistant OS
+  or Container: remove the `url:` line and
   restart. On Home Assistant Core, where `url:` is required: run a second
   go2rtc for the cameras and point `AIDOT_GO2RTC_API` at it. (2.37.0 and 2.37.1
   caused the same failure on installs with only Home Assistant's built-in
