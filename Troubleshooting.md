@@ -24,7 +24,7 @@ aiortc runs unchanged on av 17 - so the integration installs normally on HA
 
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, the fix rides the library floor (currently
-`>=1.0.0rc48`); restarting HA re-resolves the requirement and pulls it. Confirm your
+`>=1.0.0rc52`); restarting HA re-resolves the requirement and pulls it. Confirm your
 HA version under **Settings -> About**.
 
 ## Camera stream won't load in the browser
@@ -193,6 +193,27 @@ The same release stopped one diagnostic writing a camera's **decrypted audio**
 to the log as hex. That dump was at INFO, so it reached ordinary log files; it is
 now truncated to a short prefix. If you keep old log files or have shared one for
 support, they may contain it.
+
+## Reading the health line
+
+From integration 2.37.9 (library 1.0.0rc51; 2.37.10 is the first public release that
+carries it) every live session logs one INFO line a minute under
+`aidot_cameras.camera.health`:
+
+```
+camera <id>: health 20s: packets=1686 (84.1/s) lost=0 (0.0%) stall=0.0s path=direct viewers=present
+```
+
+- The link is lossy: `lost` climbs (DTLS models; the SDES models recover loss with
+  retransmission and report `bytes` instead).
+- The picture froze: `stall` climbs while `lost` stays at 0 - the camera stopped sending. A
+  DTLS session with no video for 30 s is re-opened on its own.
+- Nobody was watching: `viewers=absent` beyond the idle window, after which the session is
+  released. `unknown` means the go2rtc the camera publishes into could not be asked.
+
+`path=relay` means the media rides the vendor's relay rather than your LAN - normal for a
+camera on another subnet. The counts are the library's own view of the stream, before
+go2rtc. The interval is `AIDOT_HEALTH_LINE_S`; `0` turns the line off.
 
 ## A device you removed in the AiDot app still shows in Home Assistant
 
