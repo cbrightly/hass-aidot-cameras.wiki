@@ -136,11 +136,19 @@
   AiDot camera is publishing there. The WebRTC Camera integration's own go2rtc
   (1.9.9) is too old for Home Assistant, so pointing `url:` at it sends every
   camera to HLS instead. Installs without a `url:` line are not affected.
-  From 2.37.5 the integration detects this and does not publish there:
-  standard cameras are pulled instead, SDES cameras are not streamed, and
-  Settings -> Repairs says so. To get every camera back on Home Assistant OS
-  or Container: remove the `url:` line and
-  restart. On Home Assistant Core, where `url:` is required: run a second
-  go2rtc for the cameras and point `AIDOT_GO2RTC_API` at it. (2.37.0 and 2.37.1
-  caused the same failure on installs with only Home Assistant's built-in
-  go2rtc; 2.37.2 fixed that by no longer publishing there.)
+  The integration detects this and does not publish there: standard cameras
+  are pulled instead, SDES cameras are not streamed, and Settings -> Repairs
+  says so. To get every camera back on Home Assistant OS or Container: remove
+  the `url:` line and restart. On Home Assistant Core, where `url:` is
+  required: run a second go2rtc for the cameras and point `AIDOT_GO2RTC_API`
+  at it.
+
+- **SDES cameras do not stream through Home Assistant's built-in go2rtc.** The
+  SDES models (the L2 battery cameras and the A001064 PTZ) can only publish
+  their stream, and Home Assistant's built-in go2rtc cannot take a published
+  stream, so the integration never publishes into it. With only that go2rtc,
+  these cameras have no live view and open no session, and Settings -> Repairs
+  shows *No go2rtc to publish SDES cameras into*; standard cameras still
+  stream, pulled. A separate go2rtc fixes it: the go2rtc add-on or the WebRTC
+  Camera integration answering on `127.0.0.1:1984`, or on Home Assistant Core
+  a go2rtc you run named by `AIDOT_GO2RTC_API`. Restart after installing it.

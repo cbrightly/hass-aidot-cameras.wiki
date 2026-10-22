@@ -12,10 +12,12 @@ live streaming, motion/person events, two-way audio, PTZ, cloud-recording
 playback, and the camera control entities.
 
 **Do I need go2rtc?**
-For low-latency browser playback, yes. It ships with Home Assistant OS / Container
-and is bundled with Home Assistant 2026. Without it, cameras still stream but fall
-back to higher-latency HLS. Lights need neither go2rtc nor ffmpeg. See
-[Installation](Installation).
+For low-latency browser playback, yes. Standard cameras stream through Home
+Assistant's built-in go2rtc, and fall back to higher-latency HLS without any
+go2rtc. SDES cameras (the L2 battery models and the A001064 PTZ) need a
+separate go2rtc - the go2rtc add-on or the WebRTC Camera integration - and are
+not streamed at all without one; **Settings -> Repairs** says so. Lights need
+neither go2rtc nor ffmpeg. See [Installation](Installation#requirements).
 
 Registering a camera with go2rtc also makes it pullable as plain RTSP by anything that can reach go2rtc, with no Home Assistant login. See [What go2rtc exposes](What-go2rtc-exposes).
 

@@ -72,9 +72,14 @@ actions:
 
 Step through positions in sequence. Each `button.press` nudges the camera; adjust
 the delay to control dwell time. **The camera must be streaming** for PTZ
-commands to reach it - include a `camera_view: live` card on a dashboard to keep
-the session alive, or start the stream with a `camera.turn_on` action before the
-sequence.
+commands to reach it. The camera entity supports streaming only - it has no
+on/off - so `camera.turn_on` does not start a stream; keep a `camera_view: live`
+card open on a dashboard so the session is up when the patrol runs.
+
+The PTZ buttons are disabled by default (enable them on the device page) and
+are named after the camera's device: for a camera called *Outdoor PTZ* they are
+`button.outdoor_ptz_move_left`, `_move_right`, `_stop`, and, on a camera that
+advertises them, `_move_up`, `_move_down`, `_zoom_in` and `_zoom_out`.
 
 ```yaml
 alias: PTZ patrol
@@ -84,22 +89,22 @@ triggers:
 actions:
   - action: button.press
     target:
-      entity_id: button.outdoor_ptz_ptz_left
+      entity_id: button.outdoor_ptz_move_left
   - delay:
       seconds: 5
   - action: button.press
     target:
-      entity_id: button.outdoor_ptz_ptz_stop
+      entity_id: button.outdoor_ptz_stop
   - delay:
       seconds: 10
   - action: button.press
     target:
-      entity_id: button.outdoor_ptz_ptz_right
+      entity_id: button.outdoor_ptz_move_right
   - delay:
       seconds: 5
   - action: button.press
     target:
-      entity_id: button.outdoor_ptz_ptz_stop
+      entity_id: button.outdoor_ptz_stop
 ```
 
 ## Doorbell announce through the camera speaker
@@ -119,9 +124,10 @@ actions:
       max_seconds: 10
 ```
 
-> PTZ requires an active stream. If an automation runs it against an idle
-> camera, start the stream first (`camera.turn_on`) and allow for the
-> cold-start delay described in [Cameras](Cameras). `aidot.talk` does not need
+> PTZ requires an active stream, and `camera.turn_on` does not start one: the
+> camera entity has no on/off. Run PTZ automations while a live view is open,
+> and allow for the cold-start delay described in [Cameras](Cameras) if it was
+> only just opened. `aidot.talk` does not need
 > one - it reuses the live session when there is one and otherwise opens its
 > own temporary session - but an idle camera still pays that cold start before
 > the clip plays.

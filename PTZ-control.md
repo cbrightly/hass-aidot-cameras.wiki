@@ -12,9 +12,16 @@ advertises pan only, so it gets left / right / stop.
 Only the buttons the camera actually supports are created (and they are
 **disabled by default** - enable them from the device page):
 
-- A pan-only camera - the A001064 - gets `_left` / `_right` / `_stop`.
-- `_up` / `_down` appear only on a camera that advertises tilt.
-- Zoom buttons appear only if the camera advertises zoom capability.
+- A pan-only camera - the A001064 - gets **Move left**, **Move right** and
+  **Stop**: `button.<camera>_move_left`, `button.<camera>_move_right`,
+  `button.<camera>_stop`.
+- **Move up** / **Move down** (`_move_up` / `_move_down`) appear only on a
+  camera that advertises tilt.
+- **Zoom in** / **Zoom out** (`_zoom_in` / `_zoom_out`) appear only if the
+  camera advertises zoom capability.
+
+`<camera>` is the camera's device name as an entity id (a camera called
+*Outdoor PTZ* gives `button.outdoor_ptz_move_left`).
 
 Good for automations and quick taps.
 
@@ -46,8 +53,8 @@ camera instead of opening a dialog.
 commands have an active channel. While the stream is connecting the card shows
 the camera's latest event thumbnail as a poster (no blank tile).
 
-The example uses the three buttons the A001064 has. Add `_up` / `_down` and
-`_zoom_in` / `_zoom_out` elements in the same shape only if your camera
+The example uses the three buttons the A001064 has. Add `_move_up` /
+`_move_down` and `_zoom_in` / `_zoom_out` elements in the same shape only if your camera
 advertises tilt or zoom and so has those buttons.
 
 ```yaml
@@ -59,17 +66,17 @@ elements:
     icon: mdi:arrow-left-bold
     style: {top: 50%, left: 8%, transform: translate(-50%,-50%), color: white}
     tap_action: {action: perform-action, perform_action: button.press,
-                 target: {entity_id: button.outdoor_ptz_ptz_left}}
+                 target: {entity_id: button.outdoor_ptz_move_left}}
   - type: icon
     icon: mdi:arrow-right-bold
     style: {top: 50%, left: 92%, transform: translate(-50%,-50%), color: white}
     tap_action: {action: perform-action, perform_action: button.press,
-                 target: {entity_id: button.outdoor_ptz_ptz_right}}
+                 target: {entity_id: button.outdoor_ptz_move_right}}
   - type: icon
     icon: mdi:stop-circle-outline
     style: {bottom: 8%, left: 50%, transform: translate(-50%,50%), color: white}
     tap_action: {action: perform-action, perform_action: button.press,
-                 target: {entity_id: button.outdoor_ptz_ptz_stop}}
+                 target: {entity_id: button.outdoor_ptz_stop}}
 ```
 
 For a polished joystick/D-pad in the fullscreen view, the HACS **Advanced Camera

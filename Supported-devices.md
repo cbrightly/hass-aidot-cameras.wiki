@@ -8,7 +8,10 @@
 | **Gateway / hub** | A BLE hub on the account (a B1 Plus, say) | Listed by the account but gets **no device and no entities** here, and the lights behind it are not reachable through this integration (BLE-mesh support was dropped); the hub still works from the AiDot app. From 2.36.0 it is listed under `unclaimed` in the integration's Diagnostics, with why |
 
 In Home Assistant the cameras and lights nest under one **AiDot account**
-device; that is the only hub-shaped device the integration creates.
+device; that is the only hub-shaped device the integration creates. It carries
+one entity, **Reload** (`button.aidot_reload`), which reloads the integration
+the same way as the entry's own Reload - handy after a network change, without
+restarting Home Assistant.
 
 Any AiDot or Leedarson device not listed here should still work - the table
 reflects only what has been **explicitly confirmed**. If you have a working model
@@ -54,8 +57,10 @@ so it can be added.
 | `switch.<camera>_glass_break_detection` | Glass-break detection - from 2.19.8 | Enabled |
 | `switch.<camera>_smoke_alarm_detection_t3` / `_t4` | Smoke-alarm detection - from 2.19.8 | Enabled |
 | `switch.<camera>_baby_cry_detection` | Baby-cry detection - from 2.19.8 | Enabled |
+| `switch.<camera>_dog_bark_detection` | Dog-bark detection (`dog_bark`) | Enabled |
 | `sensor.<camera>_wifi_network` | The Wi-Fi network the camera is joined to - from 2.19.8 | Disabled |
 | `sensor.<camera>_sd_card_total` / `_sd_card_used` | SD card capacity as the camera reports it, **without a unit** - from 2.19.8 | Disabled |
+| `button.<camera>_refresh_on_device_recordings` | **Refresh on-device recordings** - takes a fresh listing of the camera's SD card. It opens a session to the camera (and wakes a battery camera), which browsing never does. See [On-device recordings](On-device-recordings) | Enabled |
 | PTZ buttons | Stop plus only the directions the camera advertises - the A001064 advertises pan only, so it gets left / right / stop and no tilt or zoom buttons. See [PTZ control](PTZ-control) | Disabled |
 
 ### Sound detection (2.19.8)

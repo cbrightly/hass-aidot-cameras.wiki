@@ -11,10 +11,18 @@ When go2rtc is reachable, live view is served over **go2rtc WebRTC**, which is
 low-latency once connected. Each camera publishes its video and audio straight
 into go2rtc from the integration's own process (**Direct publish into go2rtc**,
 on by default since 2.35.0), and the integration hands Home Assistant the
-go2rtc RTSP URL. A standard (DTLS) camera is served on a local port and
-registered with go2rtc only when the integration cannot reach go2rtc directly,
-as with Home Assistant's bundled go2rtc. If go2rtc is unavailable, it falls
-back to Home Assistant's **HLS** pipeline (higher latency).
+go2rtc RTSP URL. Nothing is published into Home Assistant's built-in go2rtc:
+with only that one, a standard (DTLS) camera is served on a local port that it
+pulls, and with no go2rtc at all it falls back to Home Assistant's **HLS**
+pipeline (higher latency).
+
+> **SDES cameras need a separate go2rtc.** The SDES models (the L2 battery
+> cameras and the A001064 PTZ) only publish; they have no local port to pull.
+> Home Assistant's built-in go2rtc cannot take a published stream, so with only
+> that one they are not streamed, and **Settings -> Repairs** shows *No go2rtc
+> to publish SDES cameras into*. Install the **go2rtc** add-on or the **WebRTC
+> Camera** integration (answering on `127.0.0.1:1984`), or on Home Assistant
+> Core set `AIDOT_GO2RTC_API` to a go2rtc you run, and restart.
 
 Media flows **LAN-direct** when the camera is on the same network as Home
 Assistant. When they are on different networks, media is relayed through the

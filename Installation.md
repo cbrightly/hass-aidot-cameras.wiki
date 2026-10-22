@@ -22,11 +22,20 @@ you additionally need:
 | Component | Why | Where it comes from |
 |---|---|---|
 | **ffmpeg** | Transcoding for snapshots, cloud-recording playback, and two-way audio | Ships with Home Assistant OS / Container |
-| **go2rtc** | Sub-second WebRTC browser playback | Ships with Home Assistant OS / Container; bundled with Home Assistant 2026 |
+| **go2rtc** | Sub-second WebRTC browser playback | Home Assistant's built-in go2rtc for standard cameras; a separate go2rtc for SDES cameras (below) |
 
-Without go2rtc the integration still works but falls back to **HLS**, which has
-higher latency. If you run Home Assistant **Core** or **Supervised**, you may
-need to install go2rtc separately.
+**Which go2rtc:**
+
+- **Standard (DTLS) cameras** (the M3 Pro family) stream through Home
+  Assistant's built-in go2rtc, or through a separate one if you have it.
+  Without any go2rtc they fall back to **HLS**, which has higher latency.
+- **SDES cameras** (the L2 battery models and the A001064 PTZ) can only
+  publish their stream, and Home Assistant's built-in go2rtc cannot take a
+  published stream. They need a separate go2rtc: the **go2rtc** add-on or the
+  **WebRTC Camera** integration answering on `127.0.0.1:1984`, or, on Home
+  Assistant **Core**, a go2rtc you run yourself named by `AIDOT_GO2RTC_API`.
+  Without one they are not streamed at all, and **Settings -> Repairs** says
+  so.
 
 > Lights work without ffmpeg or go2rtc - those are camera-only requirements.
 

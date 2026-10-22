@@ -24,14 +24,28 @@ aiortc runs unchanged on av 17 - so the integration installs normally on HA
 
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, the fix rides the library floor (currently
-`>=1.0.0rc54` from integration 2.37.12); restarting HA re-resolves the requirement and pulls it. Confirm your
-HA version under **Settings -> About**.
+`>=1.0.0rc59`, integration 2.37.15); restarting HA re-resolves the requirement
+and pulls it. Confirm your HA version under **Settings -> About**.
 
 ## Camera stream won't load in the browser
 
-go2rtc must be running. Go to **Settings -> Add-ons -> go2rtc** and confirm it is
-started. On Home Assistant OS and Container it ships pre-installed; if you run
-**Core** or **Supervised** you may need to install it separately.
+Which cameras can stream depends on which go2rtc there is:
+
+- **Home Assistant's built-in go2rtc** is part of Home Assistant itself (the
+  `go2rtc` integration, loaded by `default_config:`), not an add-on, and it
+  cannot take a stream a camera publishes. Standard (DTLS) cameras stream
+  through it - it pulls them from a local port. **SDES cameras (the L2
+  battery models and the A001064 PTZ) only publish, so with nothing else they
+  are not streamed at all**, and **Settings -> Repairs** shows *No go2rtc to
+  publish SDES cameras into*.
+- **A separate go2rtc** takes every camera: the **go2rtc** add-on or the
+  **WebRTC Camera** integration answering on `127.0.0.1:1984`, or, on Home
+  Assistant Core, a go2rtc you run yourself named by `AIDOT_GO2RTC_API`.
+
+So if only the SDES cameras fail, install the go2rtc add-on (or the WebRTC
+Camera integration) and restart Home Assistant; the Repairs issue clears once a
+go2rtc answers. If every camera fails, confirm that whichever go2rtc you use is
+running - for the add-on, **Settings -> Add-ons -> go2rtc**.
 
 ## Camera connects but the picture stays blank (no video)
 
@@ -196,8 +210,7 @@ support, they may contain it.
 
 ## Reading the health line
 
-From integration 2.37.9 (library 1.0.0rc51; 2.37.10 is the first public release that
-carries it) every live session logs one INFO line a minute under
+Every live session logs one INFO line a minute under
 `aidot_cameras.camera.health`:
 
 ```
@@ -210,6 +223,12 @@ camera <id>: health 20s: packets=1686 (84.1/s) lost=0 (0.0%) stall=0.0s path=dir
   DTLS session with no video for 30 s is re-opened on its own.
 - Nobody was watching: `viewers=absent` beyond the idle window, after which the session is
   released. `unknown` means the go2rtc the camera publishes into could not be asked.
+
+A DTLS camera's line also ends with frame figures: `frames` is the pictures a
+viewer was served (with the rate), `resent` the frames the camera sent twice and
+every consumer dropped, `keyframes` the keyframes in the period, and
+`max_keyframe_gap` the longest run of pictures between keyframes since the
+session started. SDES cameras carry no frame figures.
 
 `path=relay` means the media rides the vendor's relay rather than your LAN - normal for a
 camera on another subnet. The counts are the library's own view of the stream, before
@@ -275,11 +294,12 @@ bad timestamps unchanged.
 Live view is served over **go2rtc WebRTC** (low-latency) whenever go2rtc is
 reachable: each camera publishes its video and audio straight into go2rtc
 (**Direct publish into go2rtc**, on by default since 2.35.0) and the
-integration hands Home Assistant the go2rtc RTSP URL. A standard (DTLS) camera
-is served on a local port and registered with go2rtc only when the integration
-cannot reach go2rtc directly, as with Home Assistant's bundled go2rtc. If
-go2rtc is unavailable it falls back to Home Assistant's HLS pipeline (higher
-latency) - so confirm go2rtc is running (above).
+integration hands Home Assistant the go2rtc RTSP URL. Nothing is ever published
+into Home Assistant's built-in go2rtc: with only that one, a standard (DTLS)
+camera is served on a local port that it pulls, and an SDES camera is not
+streamed (see above). With no go2rtc at all a standard camera falls back to
+Home Assistant's HLS pipeline (higher latency) - so confirm go2rtc is running
+(above).
 
 Note: the **first view of an idle camera always has the handshake delay** (see
 [Cameras](Cameras#connection-timing-cold-start)) before WebRTC takes over.

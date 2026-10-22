@@ -40,9 +40,11 @@ library, which this integration installs automatically.
 
 - **Install via HACS** as a custom repository, then add the integration and sign
   in with your AiDot account. See [Installation](Installation).
-- **Camera streaming needs ffmpeg and go2rtc**, both of which ship with Home
-  Assistant OS / Container (go2rtc is bundled with Home Assistant 2026). Without
-  go2rtc the integration falls back to higher-latency HLS.
+- **Camera streaming needs ffmpeg and go2rtc.** Home Assistant's built-in
+  go2rtc streams the standard cameras; the SDES cameras (L2 battery and the
+  A001064 PTZ) need a separate go2rtc - the go2rtc add-on or the WebRTC Camera
+  integration - and are not streamed without one. See
+  [Installation](Installation#requirements).
 - **Sensible defaults** - most users never change a configuration option.
 
 > This integration is not affiliated with or endorsed by AiDot or Leedarson.
