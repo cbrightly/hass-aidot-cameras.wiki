@@ -1,6 +1,6 @@
 # Services reference
 
-The integration registers two camera services. Both target an `aidot` camera
+The integration registers three camera services. All target an `aidot` camera
 entity. `aidot.ptz` requires the camera to be **streaming** - open the live
 view first. `aidot.talk` does not: it reuses the live session when one is open
 and otherwise opens its own temporary session and closes it afterwards.
@@ -47,3 +47,21 @@ data:
 
 Use `direction: stop` to halt continuous motion. See [PTZ control](PTZ-control)
 for the button-entity alternative and a Picture Elements overlay.
+
+## `aidot.stop_sd_playback` - stop fetching a card recording
+
+Playing a recording off the camera's SD card fetches it first, which holds the
+camera's only video stream for about the clip's length (2 minutes at most). This
+ends the fetch early and frees the camera for the live view, which is started
+again if it was running before (mains cameras only). What was fetched so far is
+played; a play after 10 minutes fetches the whole recording again. The call
+fails with "No SD card recording is being fetched on this camera" when there is
+nothing to stop. Needs integration 2.38.0b1 or later.
+
+```yaml
+service: aidot.stop_sd_playback
+target:
+  entity_id: camera.outdoor_ptz
+```
+
+See [On-device recordings](On-device-recordings).

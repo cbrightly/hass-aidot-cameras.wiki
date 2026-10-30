@@ -4,9 +4,53 @@ Cameras with an SD card list what is on it in the Home Assistant **Media** panel
 under **AiDot -> \<camera name\> -> On device**. This works with no cloud storage
 plan and no internet - it asks the camera directly.
 
-Recordings are **listed, not played**. Pulling video off the card is a protocol
-this integration has not exercised, so the entries are not playable. Cloud clips
-*are* playable - see [Cloud recordings](Cloud-recordings). Tapping an entry does not play it; it tells you the recording is on the SD card and to open it in the AiDot app to watch.
+Recordings on the **PTZ (A001064), L2 (A001513) and M3 Pro (A000088)** play in
+the Media panel, like [cloud clips](Cloud-recordings) do. On any other model they
+are listed only, and tapping one tells you to open it in the AiDot app.
+
+Playback needs integration **2.38.0b1** or later (library `1.0.0rc66`). It is a
+pre-release: HACS offers it only once betas are shown for this repository. On
+2.37.x the recordings are listed only.
+
+## Playing a recording
+
+The first time a recording is played it is **fetched off the card**, which
+takes about as long as the clip itself; after that it plays at once, and replays
+cost the camera nothing. The player gets an ordinary video file, so seeking and
+pausing work as for any clip, with the camera's sound. Safari and the iOS/macOS
+app get the camera's HEVC as it is. Other browsers get H.264, which Home
+Assistant converts on the first play in that browser, so that first play takes
+longer on a small machine.
+
+While a recording is being fetched it uses the camera's **only video stream**:
+
+- the live view stops and shows *Playing a recording from the SD card*;
+- no live view opens until the fetch is done (at most 2 minutes);
+- afterwards the live view is started again if it was running before - on
+  mains cameras only; a battery camera is left asleep.
+
+To end a fetch early, call the [`aidot.stop_sd_playback`](Services) service on
+the camera, or use the **Stop fetching** button on the clip page
+(`/aidot-clip/<device id>/<recording>`) when a recording was opened there. What
+was fetched so far is played.
+
+A fetch also ends short if the camera stops sending for 20 seconds before the
+clip is complete (seen now and then over the cloud relay). Either way the part
+that arrived is played for 10 minutes; the next play after that fetches the
+whole recording again, even if Home Assistant restarted in between.
+
+**Night recordings** are often made at a low frame rate, and the camera sends
+them faster than they play, so their fetch is quicker than the clip. The video
+plays at the right speed. Their **sound stops early**, though - about a quarter
+of the way into a typical night clip on the PTZ - because the camera sends no
+more of it to Home Assistant; the AiDot app plays it in full. Night recordings
+on the M3 Pro have not been checked yet.
+
+A battery camera below **20%** charge is not woken to play a recording, and no
+recording is ever fetched in the background.
+
+A recording that played in full is kept for **7 days**, so replays in that time
+need no camera at all.
 
 ## What the folder is called tells you the state
 
@@ -73,4 +117,8 @@ different facts and only one of them is something the camera actually said.
   is no continuation request, so a truncated list says "The camera sent a partial
   list - there may be more on the card than is shown" rather than silently
   looking complete.
-- **No playback**, as above.
+- **Playback on three models only** - the ones that have played a recording end
+  to end. Others keep the listing.
+- **A fetch holds the live view.** The camera has a single video stream, so while
+  a recording is fetched (about its own length, at most 2 minutes) the live view
+  is paused.

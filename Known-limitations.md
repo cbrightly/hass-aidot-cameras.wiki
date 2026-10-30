@@ -14,10 +14,14 @@
   install on 2026-08-11.
 - **Cloud recordings require a subscription.** The Media Browser integration for
   recorded clips only works when the camera has an active AiDot cloud storage
-  plan. Recordings on the camera's own SD card need no plan, but are listed
-  only - see [On-device recordings](On-device-recordings).
-- **On-device recordings cannot be played.** Pulling video off the SD card is a
-  protocol this integration has not exercised, so those entries are a listing.
+  plan. Recordings on the camera's own SD card need no plan - see
+  [On-device recordings](On-device-recordings).
+- **On-device recordings play on the PTZ, L2 and M3 Pro only** (integration
+  2.38.0b1 and later), and the first play of each is fetched off the card,
+  taking about the clip's length, with the live view paused meanwhile. Other
+  models list them only. A night recording made at a low frame rate plays at
+  the right speed but its sound stops about a quarter of the way in; the AiDot
+  app gets all of it.
 - ~~**Some models never report their SD card contents.**~~ **Fixed in library
   1.0.0b34**, which the integration picks up automatically. This was ours, not the camera's. Cameras on the
   SDES transport send the listing as several fragments, and the integration
