@@ -12,7 +12,7 @@ device; that is the only hub-shaped device the integration creates. It carries
 one entity until 2.39.0, **Reload** (`button.aidot_reload`), which reloaded the integration;
 it is gone from **2.39.0**, because Home Assistant's own entry reload (the
 integration's menu, or the `homeassistant.reload_config_entry` action) does
-the same. Each camera's device page shows its **firmware version** from 2.39.0
+the same. Each camera's device page shows its **firmware version** from 2.39.0.
 
 Any AiDot or Leedarson device not listed here should still work - the table
 reflects only what has been **explicitly confirmed**. If you have a working model
