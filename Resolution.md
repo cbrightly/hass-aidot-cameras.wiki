@@ -85,6 +85,28 @@ harder to notice there because the label moves. If you have switched between
 Auto, HD and SD in the app and felt the picture did not really change, that
 matches what the camera actually does.
 
+## What the setting does persist to (measured 2026-11-09)
+
+Two corrections to the record above, found while checking the control
+against the app once more.
+
+The camera keeps the setting as a property. With the command sent, an M3 Pro
+reported its `StreamType` property as `0` after HD, `1` after SD and `2`
+after Auto, kept it after the stream ended and across the next streams, and
+the app reads that property back for the label on its picker. So a setting
+made from one client is what the other shows. The library now offers all three
+values (`hd`, `sd`, `auto`); the integration still has no control, for the
+reason below.
+
+The picture still does not change, with or without a reconnect. Fresh streams
+opened under each stored setting encoded the same: on the M3 Pro about 310-335
+kbps at 15 fps whichever value was stored (on the LAN and from outside the
+network); on the PTZ, twelve fresh streams alternating HD and SD ran between
+1.6 and 3.7 Mbps with no split by setting, only the camera's own drift from
+stream to stream. The receiver's bandwidth feedback was ruled out as a cap
+(none is sent; forcing one changed nothing), and the app's code has no
+reconnect on its quality path.
+
 ## Is it coming back?
 
 Only with evidence that a camera's encode actually changes. The command itself

@@ -9,9 +9,10 @@
 
 In Home Assistant the cameras and lights nest under one **AiDot account**
 device; that is the only hub-shaped device the integration creates. It carries
-one entity, **Reload** (`button.aidot_reload`), which reloads the integration
-the same way as the entry's own Reload - handy after a network change, without
-restarting Home Assistant.
+one entity until 2.39.0, **Reload** (`button.aidot_reload`), which reloaded the integration;
+it is gone from **2.39.0**, because Home Assistant's own entry reload (the
+integration's menu, or the `homeassistant.reload_config_entry` action) does
+the same. Each camera's device page shows its **firmware version** from 2.39.0
 
 Any AiDot or Leedarson device not listed here should still work - the table
 reflects only what has been **explicitly confirmed**. If you have a working model
@@ -31,18 +32,20 @@ so it can be added.
 | `switch.motion_detection` | Enable / disable motion detection | Enabled |
 | `switch.status_led` | Camera status LED | Enabled |
 | `switch.microphone` | **Microphone (audio privacy)** - OFF disables ALL camera audio (recordings + two-way talk), camera-wide | Enabled |
-| `switch.<camera>_human_detection` | **Human detection** -- the camera reports a person rather than plain motion. Mains cameras. |
+| `switch.<camera>_human_detection` | **Person detection** (called Human detection before 2.39.0; the entity id is unchanged) -- the camera reports a person rather than plain motion. Mains cameras. |
 | `switch.<camera>_vehicle_detection` | **Vehicle detection.** Mains cameras. |
 | `switch.<camera>_package_detection` | **Package detection.** Mains cameras. |
 | `switch.<camera>_pet_detection` | **Pet detection.** Mains cameras. |
-| `switch.<camera>_auto_siren` | **Automatic siren** -- whether the camera sounds its own siren by itself. Separate from `siren.<camera>_siren`, which sounds it now. |
-| `switch.<camera>_auto_siren_on_motion` | Fire the automatic siren on motion. Inert while **Automatic siren** is off. |
-| `switch.<camera>_auto_siren_on_person` | Fire the automatic siren only on a person. Inert while **Automatic siren** is off. |
+| `switch.<camera>_auto_siren` | **Auto alarm** (Automatic siren before 2.39.0; the entity id is unchanged) -- whether the camera sounds its own siren by itself. Separate from `siren.<camera>_siren`, which sounds it now. |
+| `switch.<camera>_auto_siren_on_motion` | Fire the auto alarm on motion. Inert while **Auto alarm** is off. |
+| `switch.<camera>_auto_siren_on_person` | Fire the auto alarm only on a person. Inert while **Auto alarm** is off. |
+| `switch.<camera>_glass_break_detection` | Fire the auto alarm on glass break, on a camera that reports it (the app's "Glass Break Detected"). From **2.39.0**. |
 | `switch.<camera>_camera_audio_in_ha_stream` | **Camera audio (in HA stream)** - SDES cameras (battery models and the mains PTZ); toggles whether this camera's HA live stream includes audio, overriding the global option. Only affects HA's stream (not recordings/app); applies on the next view | Enabled |
 | `light.<camera>_floodlight` | White floodlight/spotlight (models with one) - a **light** entity (config), off the switch domain | Enabled |
 | `siren.<camera>_siren` | Siren - a **siren** entity (config), off the switch domain | Enabled |
-| `switch.<camera>_timestamp_overlay` | Timestamp burned into the video (`OSDEnable`) | Enabled |
-| `switch.<camera>_hdr` | HDR | Enabled |
+| `switch.<camera>_timestamp_overlay` | **Watermark** (Timestamp overlay before 2.39.0): the timestamp burned into the video (`OSDEnable`). Only on a model whose profile declares it. | Enabled |
+| `switch.<camera>_hdr` | **WDR** (HDR before 2.39.0). Only on a model whose profile declares it: the L2 battery line does not, so it has no WDR, as in the app. | Enabled |
+| `button.<camera>_reboot` | **Reboot**, as the app's "Reboot Device". A press means the request was sent; the camera is gone for about a minute. Refused while the cloud reports the camera offline. From **2.39.0**. | Enabled |
 | `switch.<camera>_floodlight_automation` | **Light when someone appears** -- the camera works its own floodlight on a detection. Renamed in 2.23.0; the entity ID is unchanged | Enabled |
 | `select.<camera>_light_stays_on_for` | How long the floodlight stays on after it triggers: 20 / 30 / 40 / 50 seconds. Only on models that DECLARE the setting (the battery L2 line) - the M3 Pro line reports a value it then ignores. From 2.23.0, corrected in 2.23.1 | Enabled |
 | `number.<camera>_light_brightness` | Floodlight brightness 10-100. The floor is 10, not 0: zero is outside the camera's range, and off is the floodlight itself. On every camera that reports it, which was verified on the camera rather than assumed - from 2.23.0 | Enabled |
@@ -101,3 +104,11 @@ Three things worth knowing:
 - **Device list** (to detect newly added / removed devices without a restart) -
   refreshed every **6 hours**.
 - **Motion events** - cloud-polled roughly every **30 seconds**.
+
+From **2.39.0** the per-model controls follow the camera model's cloud profile,
+as the app's settings pages do: Status LED, Voice prompts, WDR, Watermark,
+Microphone, Light when someone appears and the Floodlight exist only on a model
+whose profile declares the property behind them, and an entity an earlier
+release made for a model that does not is removed, registry row and all (the
+L2 loses WDR, the M3 Pro loses Voice prompts). A camera whose profile cannot be
+read keeps every control. The Siren is not gated.

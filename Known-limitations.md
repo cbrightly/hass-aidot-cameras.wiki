@@ -1,9 +1,10 @@
 # Known limitations
 
-- **There is no resolution control.** Cameras accept the stream-quality command
-  and report the new value back, but encode the same picture whichever setting is
-  sent - measured across every setting the command defines and the extra one the
-  AiDot app uses for Auto. The select was removed in 2.11.9 rather than left
+- **There is no resolution control.** Cameras accept the stream-quality command,
+  keep the value as a property the app reads for its label, and encode the same
+  picture whichever setting is stored - measured across every setting the
+  command defines and the extra one the AiDot app uses for Auto, within a
+  stream and on fresh streams opened under each stored setting (2026-11-09). The select was removed in 2.11.9 rather than left
   reporting a setting with no effect; 2.12.0 clears the leftover entity. If the
   AiDot app's own switch looks like it works, see [Resolution](Resolution) - it
   changes its label, not the stream.
