@@ -45,6 +45,7 @@ so it can be added.
 | `siren.<camera>_siren` | Siren - a **siren** entity (config), off the switch domain | Enabled |
 | `switch.<camera>_timestamp_overlay` | **Watermark** (Timestamp overlay before 2.39.0): the timestamp burned into the video (`OSDEnable`). Only on a model whose profile declares it. | Enabled |
 | `switch.<camera>_hdr` | **WDR** (HDR before 2.39.0). Only on a model whose profile declares it: the L2 battery line does not, so it has no WDR, as in the app. | Enabled |
+| `camera.<camera>` on/off | From **2.40.0** each camera takes `camera.turn_off` and `camera.turn_on`, the switch the AiDot app shows on its live screen. Off, the camera stops streaming and recording and the entity reads **off** (it stays available); on, it streams again within about 15 s. While a camera is off the integration pauses its reconnects instead of retrying. | - |
 | `button.<camera>_reboot` | **Reboot**, as the app's "Reboot Device". A press means the request was sent; the camera is gone for about a minute. Refused while the cloud reports the camera offline. From **2.39.0**. | Enabled |
 | `switch.<camera>_floodlight_automation` | **Light when someone appears** -- the camera works its own floodlight on a detection. Renamed in 2.23.0; the entity ID is unchanged | Enabled |
 | `select.<camera>_light_stays_on_for` | How long the floodlight stays on after it triggers: 20 / 30 / 40 / 50 seconds. Only on models that DECLARE the setting (the battery L2 line) - the M3 Pro line reports a value it then ignores. From 2.23.0, corrected in 2.23.1 | Enabled |

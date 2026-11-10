@@ -179,3 +179,15 @@ them to reach it. Open the live view first, then issue the command. Two-way
 audio does not need one: `aidot.talk` reuses the live session when one is open
 and otherwise opens its own temporary session and closes it afterwards. See the
 linked pages for each.
+
+## Switching a camera off
+
+From **2.40.0** a camera entity supports `camera.turn_off` and `camera.turn_on`,
+the same switch the AiDot app shows on its live screen. Off, the camera keeps
+its cloud connection (its settings can still be changed) but stops streaming
+and recording; a live view shows the entity as **off** rather than unavailable.
+On, it streams again within about 15 s. The integration pauses its reconnects
+while a camera is off, so an off camera costs nothing in the log or on the
+network. A camera removed from the AiDot account disappears from Home
+Assistant as soon as the cloud announces it (2.40.0), instead of at the next
+device-list refresh.
