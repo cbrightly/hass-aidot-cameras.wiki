@@ -60,7 +60,10 @@
   one camera in one day it announced itself anywhere from 1 s to 33 s after the
   request. The view waits it out - showing Connecting and then Buffering -
   instead of failing, and gives up after about a minute if the camera really is
-  unreachable. There is no setting that makes a sleeping camera wake faster.
+  unreachable. There is no setting that makes a sleeping camera wake faster,
+  but from 2.41.0 `aidot.wake`, called about 45 s before a scheduled view or
+  `camera.record`, has the camera awake when the view starts (see
+  [Services](Services)).
 - **Recordings and HLS can fail on a COLD camera while the live view works.**
   They are different paths with very different budgets: the live view waits up
   to 75 s for the camera, but Home Assistant caps `camera.record` and HLS at

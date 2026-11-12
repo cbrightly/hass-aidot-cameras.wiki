@@ -66,8 +66,9 @@ one takes considerably longer, and the view waits it out - showing
 **Connecting** and then **Buffering** - rather than failing. A camera that
 really is unreachable gives up after about a minute.
 
-Nothing wakes a battery camera unless you are watching it. The thumbnail on a
-dashboard card comes from the cloud, the periodic sensor refresh skips battery
+Nothing wakes a battery camera unless you are watching it (or, from 2.41.0,
+you call `aidot.wake` ahead of a view; see [Services](Services)). The
+thumbnail on a dashboard card comes from the cloud, the periodic sensor refresh skips battery
 cameras, and they are excluded from the start-up warm-up that mains cameras get.
 From 2.36.0 a motion event does not warm one either (a notification's tap opens
 the cloud clip, not a live view), and when you close a view the camera goes back

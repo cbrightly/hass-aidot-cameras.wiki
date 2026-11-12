@@ -8,9 +8,16 @@ Recordings on the **PTZ (A001064), L2 (A001513) and M3 Pro (A000088)** play in
 the Media panel, like [cloud clips](Cloud-recordings) do. On any other model they
 are listed only, and tapping one tells you to open it in the AiDot app.
 
-Playback needs integration **2.38.0b1** or later (library `1.0.0rc66`). It is a
-pre-release: HACS offers it only once betas are shown for this repository. On
-2.37.x the recordings are listed only.
+Playback needs integration **2.38.0** or later. On 2.37.x the recordings are
+listed only.
+
+From **2.41.0** a listing taken over a live session (the refresh button, or a
+mains camera whose session is warm) also asks the camera for the pictures it
+holds of its newest 40 recordings, as the app does from its live screen, and
+the media browser shows them on the recordings. A recording the camera has no
+picture for shows none; a listing taken while a recording is being fetched
+skips the pictures. From 2.41.0 one recording can also be deleted off the card
+with the `aidot.delete_sd_recording` service (see [Services](Services)).
 
 ## Playing a recording
 

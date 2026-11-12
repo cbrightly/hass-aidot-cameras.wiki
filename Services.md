@@ -1,6 +1,6 @@
 # Services reference
 
-The integration registers three camera services. All target an `aidot` camera
+The integration registers six camera services. All target an `aidot` camera
 entity. `aidot.ptz` requires the camera to be **streaming** - open the live
 view first. `aidot.talk` does not: it reuses the live session when one is open
 and otherwise opens its own temporary session and closes it afterwards.
@@ -62,6 +62,70 @@ nothing to stop. Needs integration 2.38.0b1 or later.
 service: aidot.stop_sd_playback
 target:
   entity_id: camera.outdoor_ptz
+```
+
+See [On-device recordings](On-device-recordings).
+
+## `aidot.wake` - wake a battery camera ahead of a view
+
+A battery camera sleeps between views and can take 40 seconds or more to wake
+and send its first picture; a 60-second `camera.record` scheduled on a
+sleeping camera spends most of its window waiting. `aidot.wake` sends the wake
+request the AiDot app sends when its live view opens, and then keeps the camera
+awake with the keep-alive renewals the app sends, for `hold` seconds or until a
+view opens, whichever comes first (the wake alone would let the camera sleep
+again about 25 seconds later). Call it about 45 seconds before the recording.
+Refused on a mains camera, which never sleeps. Needs integration 2.41.0 or
+later.
+
+| Field | Required | Default | Description |
+|---|---|---|---|
+| `hold` | no | 60 | Seconds to keep the camera awake after the wake, until a view opens (0-300; 0 sends the wake alone). |
+
+```yaml
+# 45 s before a scheduled recording
+service: aidot.wake
+target:
+  entity_id: camera.kitchen
+data:
+  hold: 90
+```
+
+## `aidot.sleep` - send a battery camera back to sleep
+
+The request the app sends when its live view closes: the camera sleeps at
+once instead of about 25 seconds after its last keep-alive. Useful after a
+scheduled recording. Refused while the camera is streaming or fetching a card
+recording (the stream's own keep-alive would undo it), and on a mains camera.
+Needs integration 2.41.0 or later.
+
+```yaml
+service: aidot.sleep
+target:
+  entity_id: camera.kitchen
+```
+
+## `aidot.delete_sd_recording` - delete one recording off the card
+
+Deletes one recording from the camera's SD card, as the app's delete does.
+Name it by its media-browser `key` (the last part of the recording's media
+id in the **On device** folder) or by its `started_at` time (the recording
+whose start is in that second; if two share the second, the call is refused
+and asks for the key). The camera must be streaming, because the request
+travels on the live session; it is refused while a card recording is being
+fetched. **Cannot be undone.** Needs integration 2.41.0 or later.
+
+| Field | Required | Default | Description |
+|---|---|---|---|
+| `key` | one of the two | - | The recording's key from the media browser. |
+| `started_at` | one of the two | - | The recording's start time (a datetime). |
+
+```yaml
+service: aidot.delete_sd_recording
+target:
+  entity_id: camera.outdoor_ptz
+data:
+  started_at: "2026-11-10 14:05:00"
 ```
 
 See [On-device recordings](On-device-recordings).
