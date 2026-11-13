@@ -14,11 +14,15 @@ listed only.
 From **2.41.0** one recording can be deleted off the card with the
 `aidot.delete_sd_recording` service (see [Services](Services)).
 
-Card recordings have no thumbnails in the media browser. The AiDot app shows
-them, but it fetches each picture over a separate proprietary TUTK video
-channel this integration does not speak (it streams over WebRTC/SDES instead),
-and there is no other way to get them; a brief thumbnail feature in 2.41.0 was
-removed in 2.42.0 because it never produced a picture.
+From **2.43.0** the newest card recordings show a **thumbnail** in the media
+browser. A listing taken over a live session (the refresh button, or a camera
+whose session is warm) asks the camera for the pictures it holds of its newest
+recordings - a screenful, the ones it has pictures for, which are usually the
+most recent handful - and the browser shows them. A recording the camera has
+no picture for simply shows none. (This shipped broken in 2.41.0 and was
+removed in 2.42.0; the cause was a one-value bug - the request named each
+recording in milliseconds where the camera wanted seconds - fixed in library
+1.3.3.)
 
 ## Playing a recording
 
