@@ -11,13 +11,14 @@ are listed only, and tapping one tells you to open it in the AiDot app.
 Playback needs integration **2.38.0** or later. On 2.37.x the recordings are
 listed only.
 
-From **2.41.0** a listing taken over a live session (the refresh button, or a
-mains camera whose session is warm) also asks the camera for the pictures it
-holds of its newest 40 recordings, as the app does from its live screen, and
-the media browser shows them on the recordings. A recording the camera has no
-picture for shows none; a listing taken while a recording is being fetched
-skips the pictures. From 2.41.0 one recording can also be deleted off the card
-with the `aidot.delete_sd_recording` service (see [Services](Services)).
+From **2.41.0** one recording can be deleted off the card with the
+`aidot.delete_sd_recording` service (see [Services](Services)).
+
+Card recordings have no thumbnails in the media browser. The AiDot app shows
+them, but it fetches each picture over a separate proprietary TUTK video
+channel this integration does not speak (it streams over WebRTC/SDES instead),
+and there is no other way to get them; a brief thumbnail feature in 2.41.0 was
+removed in 2.42.0 because it never produced a picture.
 
 ## Playing a recording
 
