@@ -49,6 +49,83 @@ Camera integration) and restart Home Assistant; the Repairs issue clears once a
 go2rtc answers. If every camera fails, confirm that whichever go2rtc you use is
 running - for the add-on, **Settings -> Add-ons -> go2rtc**.
 
+## A camera card is blank and nothing says why
+
+From **2.44.0** each camera has a diagnostic **Stream status** sensor on its
+device page. A blank card can mean several different things; the sensor says
+which:
+
+| Stream status | What it means |
+|---|---|
+| **Streaming** | A session is up and media has been seen on it. |
+| **Connecting** | An open is in flight, or a session is up and has not delivered media yet. |
+| **Waking** | The same on a battery camera, whose open includes its wake. |
+| **Retrying** | An open failed or a session ended badly, and the next try is being waited for. A camera the cloud reports offline reads this too. |
+| **Dormant** | Given up after repeated sessions without media. Nothing reopens until the next live view. |
+| **Off** | The camera's own switch is off (`camera.turn_off`, or the AiDot app's live-screen switch). |
+| **Idle** | Nobody is watching and no background stream is running. |
+
+It updates when the stream changes state, not on the poll, and it stays
+available while the camera is offline or asleep - which is when you need it.
+
+Two attributes go with it. **Failed attempts** counts the opens and sessions in
+a row that ended without delivering media; it goes back to 0 once media
+arrives. **Last end reason** says why the last session or attempt ended, and is
+kept while the next one streams, so *Streaming* with a reason reads as
+"streaming again after that":
+
+| Last end reason | What happened |
+|---|---|
+| **No viewer** | The stream was released because nobody was watching. Normal. |
+| **Stopped** | The integration stopped the stream itself. Normal. |
+| **Connection lost** | The connection to the camera dropped (standard / DTLS cameras). |
+| **Closed by the camera** | The camera closed a session that had been delivering video (standard / DTLS cameras). |
+| **Stream consumer went away** | The local serve or publish ended - the go2rtc side of the stream went away. |
+| **No video** | The session connected and never delivered video (standard / DTLS cameras). |
+| **Media stopped** | Media stopped arriving on a session that was up. |
+| **Camera stopped answering** | Media and the camera's connectivity answers both stopped (SDES cameras). |
+| **No media** | The camera answered the open and then sent nothing. A weak Wi-Fi signal is one cause - see the next section. |
+| **Wrong video codec** | The camera sent the other video codec than the one asked for; the session is reopened. |
+| **Camera busy** | The camera refused the stream because it has no free session. Check that the AiDot app's live view is closed. |
+| **Camera not ready** | The camera answered that it is not ready yet (still waking, encoder cold). |
+| **Could not connect** | The open failed for another reason: no answer, or no path to the camera was established. |
+| **Internal error** | The stream loop ended on an unexpected error. Worth a bug report with the log. |
+
+A second sensor, **Last connect time** (diagnostic, disabled by default), is how
+many seconds the last successful open took from its start to the first media.
+Failed attempts and the waits between them are not in it.
+
+## A repair says a camera has a weak Wi-Fi signal
+
+From **2.44.0**, **Settings -> Repairs** can show *\<camera\> has a weak Wi-Fi
+signal*, naming the camera and the signal it reports. It is raised when both of
+these hold:
+
+- the camera's Wi-Fi signal (the value behind the **Wi-Fi signal** sensor) has
+  read below **-75 dBm** on every reading for 30 minutes, over at least three
+  readings; and
+- three live views within 24 hours took **30 s or more** to start, or never
+  started.
+
+On a signal that weak the camera often answers and then sends no video, so the
+card stays blank until a retry gets through. Nothing in the integration's
+settings fixes that: move the camera closer to its access point, move or add an
+access point nearer the camera, or clear what stands between them.
+
+The issue goes away by itself when the signal reads **-70 dBm** or better twice
+in a row, when three views in a row start promptly, or when the stalled views
+are more than a day old. A camera that is offline or switched off has none.
+
+Two limits worth knowing:
+
+- **Only battery cameras get it.** A stalled view can only be recognised where
+  the view waits longer than 30 s for the camera, which is a battery camera's
+  WebRTC view. Mains cameras and the HLS path give no such reading. For a mains
+  camera, enable its **Wi-Fi signal** sensor and read it yourself.
+- **The count starts again after a Home Assistant restart.** It is kept in
+  memory, so the issue needs a fresh half hour of readings and three stalled
+  views after one.
+
 ## Camera connects but the picture stays blank (no video)
 
 **Mains (A000088 / M3 Pro) cameras:** a bug fixed in **2.9.14** (library

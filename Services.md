@@ -113,7 +113,10 @@ id in the **On device** folder) or by its `started_at` time (the recording
 whose start is in that second; if two share the second, the call is refused
 and asks for the key). The camera must be streaming, because the request
 travels on the live session; it is refused while a card recording is being
-fetched. **Cannot be undone.** Needs integration 2.41.0 or later.
+fetched. **Cannot be undone.** Needs integration 2.41.0 or later. From
+**2.44.0** an administrator can also delete the recording open on the clip
+page with its **Delete from card** button, which calls this service, and a
+delete also removes the copy Home Assistant fetched for playback.
 
 | Field | Required | Default | Description |
 |---|---|---|---|

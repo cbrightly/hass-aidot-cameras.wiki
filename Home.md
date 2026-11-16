@@ -15,11 +15,18 @@ library, which this integration installs automatically.
 - **Cameras**
   - Live **WebRTC** streaming (via go2rtc) and snapshots, LAN-direct when the
     camera is on the same network.
-  - **Motion / person events** for automations.
+  - **Detection events** for automations (motion, person, vehicle, package,
+    pet), a binary sensor per kind, and the picture of the last event.
   - **Two-way audio** - play a clip through the camera speaker.
   - Controls: motion detection, status LED, microphone, floodlight and when it
     comes on by itself, siren, night vision, motion sensitivity, speaker
     volume, and PTZ and auto-tracking on motorised models.
+  - Diagnostics: a **Stream status** sensor that says why a card is blank, and
+    a **Firmware** entity that shows when the AiDot cloud has an update
+    (install it from the AiDot app).
+- **Languages** - the settings, entity names and repair messages are
+  translated into German, Spanish, French, Italian, Dutch and Portuguese
+  (2.44.0); Home Assistant picks by your language setting.
 
 ## Start here
 
@@ -32,7 +39,7 @@ library, which this integration installs automatically.
 | Get the fastest live view on a dashboard | **[Dashboard cards](Dashboard-cards)** |
 | Move a pan/tilt camera | **[PTZ control](PTZ-control)** |
 | Talk through the camera | **[Two-way audio](Two-way-audio)** |
-| Browse recorded clips in HA | **[Cloud recordings](Cloud-recordings)** |
+| Browse recorded clips in HA | **[Cloud recordings](Cloud-recordings)** / **[On-device recordings](On-device-recordings)** |
 | Build automations | **[Automation examples](Automation-examples)** |
 | Fix a problem | **[Troubleshooting](Troubleshooting)** / **[FAQ](FAQ)** |
 

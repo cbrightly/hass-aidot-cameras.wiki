@@ -12,7 +12,9 @@ Playback needs integration **2.38.0** or later. On 2.37.x the recordings are
 listed only.
 
 From **2.41.0** one recording can be deleted off the card with the
-`aidot.delete_sd_recording` service (see [Services](Services)).
+`aidot.delete_sd_recording` service (see [Services](Services)). From **2.44.0**
+the clip page has a button for it - see
+[Deleting a recording](#deleting-a-recording).
 
 From **2.43.0** the newest card recordings show a **thumbnail** in the media
 browser. A listing taken over a live session (the refresh button, or a camera
@@ -64,6 +66,22 @@ recording is ever fetched in the background.
 A recording that played in full is kept for **7 days**, so replays in that time
 need no camera at all.
 
+## Deleting a recording
+
+From **2.44.0** the page that plays a card recording
+(`/aidot-clip/<device id>/sd-...`) has a **Delete from card** button. It is
+shown to administrators only, and asks for confirmation first: the delete
+**cannot be undone**. Cloud clips have no such button.
+
+The button calls [`aidot.delete_sd_recording`](Services), so the same
+conditions apply - the camera must be streaming, and not fetching a recording -
+and when the delete is refused the page shows the service's own error. Open
+the camera's live view first if it says the camera is not streaming.
+
+Deleting also removes the copy Home Assistant fetched for playback (before
+2.44.0 that copy kept playing from the cache until the cache was swept), so a
+play link made before the delete answers that the recording is gone.
+
 ## What the folder is called tells you the state
 
 The folder name carries the answer, so you do not have to open it:
@@ -88,6 +106,28 @@ So the listing is taken only when a connection already exists for some other
 reason - a live view, or a motion event - and the cached list is at least 15
 minutes old. Opening the folder just shows you the last one taken.
 
+### Battery cameras: listing while you watch
+
+A battery camera is never pre-warmed, so until 2.44.0 its folder stayed empty
+until the Refresh button was pressed, which wakes the camera for that alone.
+From **2.44.0** the option **List the SD card when a battery camera is viewed**
+([Configuration options](Configuration-options), Live view and connection; off
+by default) takes the listing, and the thumbnails of the newest recordings,
+over the session a live view or a `camera.record` already holds:
+
+- it opens no session and sends no wake of its own, and does not keep the
+  camera awake after the viewer leaves;
+- at most one listing per camera every 5 minutes, and none while the list is
+  under 15 minutes old, a card recording is being fetched, or another listing
+  is running;
+- a view that lasts only a few seconds gets no listing;
+- a listing the camera did not answer, or one cut short because the view
+  closed, leaves the previous list in place. With no previous list the folder
+  says what happened (the camera did not answer, or a partial list).
+
+It is off by default because the listing shares the camera's Wi-Fi link with
+the live picture. Changing it needs no reload. Mains cameras are unchanged.
+
 ### Getting it now
 
 Every camera has a **Refresh on-device recordings** button. That one path is
@@ -101,11 +141,11 @@ each says which:
 
 - **"There is no SD card in this camera."** The camera reports an empty slot.
   Nothing to do but put a card in.
-- **"Not listed yet - press the 'Refresh on-device recordings' button, or open
-  the live view."** No listing has been taken. Either action takes one.
+- **"Not listed yet - press the 'Refresh on-device recordings' button."** No
+  listing has been taken. The button takes one; so does viewing a battery
+  camera with **List the SD card when a battery camera is viewed** on.
 - **"The camera did not answer when asked what it holds."** The request went out
-  and the camera said nothing. Some models do not report their card contents at
-  all; a camera that was offline or busy looks the same from here. Try Refresh
+  and the camera said nothing; it may have been offline or busy. Try Refresh
   again - and if it never answers, see below.
 - **"The camera reports nothing recorded on its card in this window."** The
   camera answered, and the answer was an empty card for the last 7 days.

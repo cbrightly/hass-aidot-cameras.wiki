@@ -66,6 +66,11 @@ one takes considerably longer, and the view waits it out - showing
 **Connecting** and then **Buffering** - rather than failing. A camera that
 really is unreachable gives up after about a minute.
 
+From **2.44.0** the camera's **Stream status** sensor says what a blank card is
+waiting for (waking, connecting, retrying and so on), and a battery camera
+whose slow views go with a weak Wi-Fi signal gets a repair issue saying so.
+See [Troubleshooting](Troubleshooting#a-camera-card-is-blank-and-nothing-says-why).
+
 Nothing wakes a battery camera unless you are watching it (or, from 2.41.0,
 you call `aidot.wake` ahead of a view; see [Services](Services)). The
 thumbnail on a dashboard card comes from the cloud, the periodic sensor refresh skips battery
@@ -108,6 +113,23 @@ package from a pet, and each gets its own switch -- **Human**, **Vehicle**,
 **Package** and **Pet detection**. Human detection is typically on from the
 factory. Use them to make an automation fire only for what you care about,
 rather than for every motion event.
+
+**What was detected.** The **Motion** event entity carries the kind of each
+event (motion, person, vehicle, package, pet). From **2.44.0** there is also a
+binary sensor per kind - **Person detected**, **Vehicle detected**, **Package
+detected** and **Pet detected** - on when the camera records an event of that
+kind and off 120 s after the last one, like the Occupancy sensor. They are
+disabled by default; enable the ones you want on the device page. A mains
+camera gets a kind's sensor when it has that kind's detection switch. A
+battery camera is not asked for its detection types (that would wake it), so
+it gets all four, and one for a kind it does not detect simply stays off.
+
+**Last event picture.** From **2.44.0** each camera has a **Last event** image
+entity: the picture the cloud stored for its most recent detection event, with
+the event's time as its state. It needs events in the cloud list, as the Motion
+entity does. Home Assistant fetches the picture once when the event arrives and
+serves it itself, so showing it wakes no camera and opens no stream; after a
+restart it shows the newest event that has a picture.
 
 **Automatic siren.** Separate from the siren control, which sounds the siren
 now: **Automatic siren** decides whether the camera sounds it *by itself*, and

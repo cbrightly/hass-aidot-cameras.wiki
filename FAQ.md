@@ -50,8 +50,28 @@ Upgrade to 2.12.0 and reload the integration once; the cleanup runs at setup.
 
 **My PTZ buttons / battery sensor are missing.**
 Some entities are **disabled by default** (PTZ buttons, `sensor.battery`,
-`sensor.sd_card_status`). Enable them from the device page. See
+`sensor.sd_card_status`, and from 2.44.0 the Person / Vehicle / Package / Pet
+detected sensors and Last connect time). Enable them from the device page. See
 [Supported devices](Supported-devices#camera-entities).
+
+**The camera card is blank. How do I tell why?**
+From 2.44.0, look at the camera's **Stream status** sensor on its device page:
+it says whether the camera is being woken, connecting, waiting to retry,
+dormant, switched off or idle, and why the last session ended. See
+[Troubleshooting](Troubleshooting#a-camera-card-is-blank-and-nothing-says-why).
+
+**Can I update a camera's firmware from Home Assistant?**
+No. From 2.44.0 the **Firmware** entity shows the installed version and whether
+the AiDot cloud has a newer one on offer, but it has no install button;
+install the update from the AiDot app.
+
+**Is the integration available in my language?**
+From 2.44.0 it is translated into German, Spanish, French, Italian, Dutch and
+Portuguese as well as English: the setup and options pages, entity names and
+states, service errors and Repairs issues. Home Assistant picks by your
+language setting. Service names and descriptions in the Actions UI, the media
+browser folder titles, the default notification wording and the clip page are
+still English only.
 
 **Why don't I see recorded clips in the Media panel?**
 Cloud recordings require an **active AiDot cloud storage subscription** on the

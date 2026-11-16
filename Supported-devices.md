@@ -12,7 +12,9 @@ device; that is the only hub-shaped device the integration creates. It carries
 one entity until 2.39.0, **Reload** (`button.aidot_reload`), which reloaded the integration;
 it is gone from **2.39.0**, because Home Assistant's own entry reload (the
 integration's menu, or the `homeassistant.reload_config_entry` action) does
-the same. Each camera's device page shows its **firmware version** from 2.39.0.
+the same. Each camera's device page shows its **firmware version** from 2.39.0,
+and from 2.44.0 a **Firmware** update entity says whether the AiDot cloud has a
+newer one on offer (it reports only; install from the AiDot app).
 
 Any AiDot or Leedarson device not listed here should still work - the table
 reflects only what has been **explicitly confirmed**. If you have a working model
@@ -24,8 +26,13 @@ so it can be added.
 | Entity | Description | Default |
 |---|---|---|
 | `camera` | Live WebRTC stream and snapshots | Enabled |
-| `event.motion` | Fires on motion or person detection (`motion` / `person` event types) | Enabled |
+| `event.motion` | Fires on a detection event; the event type is `motion`, `person`, `vehicle`, `package` or `pet` | Enabled |
 | `binary_sensor.occupancy` | True while the most recent motion event is recent | Enabled |
+| `binary_sensor.<camera>_person_detected` / `_vehicle_detected` / `_package_detected` / `_pet_detected` | **Person / Vehicle / Package / Pet detected** - on when the camera records an event of that kind, off 120 s after the last one (the hold Occupancy uses). A mains camera gets the ones it has the matching detection switch for; a battery camera is not asked for its detection types (that would wake it), so it gets all four, and one for a kind it does not detect stays off. From **2.44.0** | Disabled |
+| `image.<camera>_last_event` | **Last event** - the picture the cloud stored for the camera's most recent detection event, with the event's time as its state. Fetched once when the event arrives and served by Home Assistant itself; no camera is woken and no stream is opened for it. Unknown until the camera has an event with a picture. From **2.44.0** | Enabled |
+| `sensor.<camera>_stream_status` | **Stream status** (diagnostic) - streaming, connecting, waking, retrying, dormant, off or idle, with **Last end reason** and **Failed attempts** as attributes. Stays available while the camera is offline or asleep. See [Troubleshooting](Troubleshooting#a-camera-card-is-blank-and-nothing-says-why). From **2.44.0** | Enabled |
+| `sensor.<camera>_last_connect_time` | **Last connect time** (diagnostic) - seconds the last successful open took from its start to first media. From **2.44.0** | Disabled |
+| `update.<camera>_firmware` | **Firmware** (diagnostic) - the installed firmware version and the one the AiDot cloud has on offer, checked every 12 hours; reads *update available* when they differ. **Read-only: there is no install button**, firmware is still installed from the AiDot app. The cloud answers the check, so a sleeping battery camera is not woken for it and the entity stays available while the camera is offline or asleep. From **2.44.0** | Enabled |
 | `sensor.battery` | Battery percentage (battery-powered models) | Disabled |
 | `sensor.sd_card_status` | **SD card** - whether a card is fitted: `Card in slot` / `Slot empty` | Disabled |
 | `sensor.wifi_rssi` | Camera Wi-Fi signal strength (dBm) - handy for diagnosing a buffering/jittery camera | Disabled |

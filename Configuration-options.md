@@ -20,6 +20,7 @@ change them.**
 | **SDES fast connect** | On | Matches the official app: skips the livePlayResp wait and goes straight to the video handshake, so SDES (battery) cameras start ~4.5 s sooner. The PTZ camera is excluded automatically (its handshake needs the slower path). If a live view ever drops to a snapshot on a specific camera, turn this off. |
 | **Mains camera warm-hold (seconds)** | 0 (always warm) | How long a mains-powered camera's live session is kept warm after the last viewer leaves, so re-opening it is instant instead of paying the full cold-start handshake. The default `0` keeps it warm forever - views are instant around the clock. Set a positive window (for example `300` = 5 min) to let unwatched cameras go dormant; a dormant camera reconnects on view in roughly 3 s on a mains camera (see [Cameras](Cameras#connection-timing-cold-start) for current per-model timings). **A camera that stops sending video when unwatched cannot be held warm at all** - it is detected as stalled and reconnected repeatedly - so give those a positive window rather than the default. Each warm camera keeps decrypting, which costs host CPU. Battery cameras ignore this: from **2.36.0** they are never held warm or pre-warmed on motion, and stream only while someone is watching (see [Cameras](Cameras)). |
 | **Warm camera sessions at startup** | On | Opens a session on every mains camera in the background at startup (staggered so the handshakes don't collide), so the first view after a restart is instant instead of paying the cold start (about 3 s on a mains camera; battery models are slower and are excluded anyway). Battery cameras are excluded. |
+| **List the SD card when a battery camera is viewed** | Off | From **2.44.0**. Battery cameras only. While a live view or a `camera.record` of a battery camera is running, the integration also asks the camera what its SD card holds, and for the thumbnails of its newest recordings, over the session that view already has open - so the **On device** folder fills in without pressing **Refresh on-device recordings**. It never wakes the camera or opens a session of its own, and does not keep the camera awake after the view closes. At most one listing per camera every 5 minutes, and none while the list is less than 15 minutes old. Off by default because the listing shares the camera's Wi-Fi link with the live picture. Takes effect without a reload. See [On-device recordings](On-device-recordings#battery-cameras-listing-while-you-watch). |
 | **Local camera control** | Off | Routes camera *settings* writes (LED, motion detection, night vision, sensitivity, volume, PTZ tracking) over the LAN instead of the cloud, for eligible mains-powered cameras, with automatic cloud fallback. Does not affect video. Battery cameras are skipped automatically. Takes effect after a restart. |
 
 ## Audio and recordings
@@ -109,6 +110,9 @@ for the same camera replace each other instead of piling up.
   example `300`) and they go dormant after that window, reconnecting on view.
 - **You run many cameras on a lean host** -> each warm camera keeps
   decrypting, so consider a positive warm-hold to shed idle CPU load.
+- **A battery camera's On device folder is always empty or old** -> turn on
+  **List the SD card when a battery camera is viewed**, and the card is listed
+  whenever you watch the camera.
 - **You want camera setting changes to stay on the LAN** -> enable **Local camera
   control** (mains cameras only) and restart Home Assistant.
 

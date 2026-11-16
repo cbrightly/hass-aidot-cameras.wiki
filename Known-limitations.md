@@ -34,7 +34,10 @@
 - **Listing the SD card costs a camera connection.** 15-21 s on a mains camera,
   up to 70 s on battery, and it wakes the camera - so browsing the folder never
   refreshes it. The list is taken when a connection is already open for another
-  reason, or when you press the per-camera Refresh button.
+  reason, or when you press the per-camera Refresh button. A battery camera is
+  never pre-warmed, so only the button lists its card, unless the **List the SD
+  card when a battery camera is viewed** option (2.44.0, off by default) is on;
+  see [On-device recordings](On-device-recordings).
 - **Off-LAN streaming uses STUN/TURN.** When Home Assistant and the camera are on
   different networks, media is relayed through the AiDot cloud TURN servers.
   Latency and reliability depend on the relay; LAN-direct is always preferable.
@@ -63,7 +66,9 @@
   unreachable. There is no setting that makes a sleeping camera wake faster,
   but from 2.41.0 `aidot.wake`, called about 45 s before a scheduled view or
   `camera.record`, has the camera awake when the view starts (see
-  [Services](Services)).
+  [Services](Services)). A camera whose weak Wi-Fi is behind repeated slow or
+  failed views gets a repair issue from 2.44.0; see
+  [Troubleshooting](Troubleshooting#a-repair-says-a-camera-has-a-weak-wi-fi-signal).
 - **Recordings and HLS can fail on a COLD camera while the live view works.**
   They are different paths with very different budgets: the live view waits up
   to 75 s for the camera, but Home Assistant caps `camera.record` and HLS at
