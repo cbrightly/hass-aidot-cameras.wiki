@@ -49,9 +49,11 @@ was reporting a setting that changed nothing. 2.12.0 clears the leftover
 Upgrade to 2.12.0 and reload the integration once; the cleanup runs at setup.
 
 **My PTZ buttons / battery sensor are missing.**
-Some entities are **disabled by default** (PTZ buttons, `sensor.battery`,
+Some entities are **disabled by default** (PTZ buttons,
 `sensor.sd_card_status`, and from 2.44.0 the Person / Vehicle / Package / Pet
-detected sensors and Last connect time). Enable them from the device page. See
+detected sensors and Last connect time). Enable them from the device page. The
+Battery sensor is on by default from 2.39.0; one an earlier release created
+disabled stays disabled until you enable it. See
 [Supported devices](Supported-devices#camera-entities).
 
 **The camera card is blank. How do I tell why?**

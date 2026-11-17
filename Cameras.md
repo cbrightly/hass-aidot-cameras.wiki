@@ -9,8 +9,9 @@ sense. For specific topics see [PTZ control](PTZ-control),
 
 When go2rtc is reachable, live view is served over **go2rtc WebRTC**, which is
 low-latency once connected. Each camera publishes its video and audio straight
-into go2rtc from the integration's own process (**Direct publish into go2rtc**,
-on by default since 2.35.0), and the integration hands Home Assistant the
+into go2rtc from the integration's own process (direct publish, the default
+since 2.35.0 and from 2.39.0 part of the **Publishing, and audio in HLS and
+recordings** choice), and the integration hands Home Assistant the
 go2rtc RTSP URL. Nothing is published into Home Assistant's built-in go2rtc:
 with only that one, a standard (DTLS) camera is served on a local port that it
 pulls, and with no go2rtc at all it falls back to Home Assistant's **HLS**
@@ -82,7 +83,8 @@ Assistant's own 30 s for the HLS dialog. Before 2.36.0 a closed view kept a
 battery camera streaming for two to two and a half minutes.
 
 Once connected, the WebRTC stream is low-latency. **Subsequent views - and, on a mains
-camera, views pre-warmed by a recent motion event - are quicker**, because the session is
+camera with Pre-connect on motion on (off by default from 2.38.0), views
+pre-warmed by a recent motion event - are quicker**, because the session is
 already up; a fresh viewer still pays go2rtc's pipeline startup.
 
 ### Keeping cameras warm
@@ -109,9 +111,9 @@ already up; a fresh viewer still pays go2rtc's pipeline startup.
 ## What the camera detects, and what it does about it
 
 **Detection types.** These cameras separate a person from a vehicle from a
-package from a pet, and each gets its own switch -- **Human**, **Vehicle**,
-**Package** and **Pet detection**. Human detection is typically on from the
-factory. Use them to make an automation fire only for what you care about,
+package from a pet, and each gets its own switch -- **Person** (called Human
+before 2.39.0), **Vehicle**, **Package** and **Pet detection**. Person
+detection is typically on from the factory. Use them to make an automation fire only for what you care about,
 rather than for every motion event.
 
 **What was detected.** The **Motion** event entity carries the kind of each
@@ -131,10 +133,12 @@ entity does. Home Assistant fetches the picture once when the event arrives and
 serves it itself, so showing it wakes no camera and opens no stream; after a
 restart it shows the newest event that has a picture.
 
-**Automatic siren.** Separate from the siren control, which sounds the siren
-now: **Automatic siren** decides whether the camera sounds it *by itself*, and
-**on motion** / **on a person** decide what sets it off. The two triggers are
-inert while the master is off, and turning a trigger on will not arm the master.
+**Auto alarm** (called Automatic siren before 2.39.0). Separate from the siren
+control, which sounds the siren now: **Auto alarm** decides whether the camera
+sounds it *by itself*, and **on motion** / **on person** (and, from 2.39.0 on a
+camera that reports it, **on glass break**) decide what sets it off. The
+triggers are inert while the master is off, and turning a trigger on will not
+arm the master.
 
 Both groups are camera settings read over a slow round trip, so the switches
 appear a few minutes after startup rather than immediately, and a camera that
@@ -153,7 +157,7 @@ Two settings sit under it:
 
 | Entity | What it does |
 |---|---|
-| **Light stays on for** | 20, 30, 40 or 50 seconds after a trigger. Exactly the four values the camera offers - it is not a free range. |
+| **Linger duration** | 20, 30, 40 or 50 seconds: how long a person must stay before the camera triggers. Called *Light stays on for* before 2.39.0; it is not the light's on-time. Exactly the four values the camera offers - it is not a free range. |
 | **Light brightness** | 10 to 100. The floor is **10, not 0**: zero is outside the range the camera accepts, and "off" is the floodlight entity itself. |
 
 **They appear on different sets of cameras, and that is deliberate.** The

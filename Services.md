@@ -56,7 +56,7 @@ ends the fetch early and frees the camera for the live view, which is started
 again if it was running before (mains cameras only). What was fetched so far is
 played; a play after 10 minutes fetches the whole recording again. The call
 fails with "No SD card recording is being fetched on this camera" when there is
-nothing to stop. Needs integration 2.38.0b1 or later.
+nothing to stop. Needs integration 2.38.0 or later.
 
 ```yaml
 service: aidot.stop_sd_playback

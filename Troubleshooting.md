@@ -25,8 +25,8 @@ aiortc runs unchanged on av 17 - so the integration installs normally on HA
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, open the AiDot repository in HACS and use
 **Update information** from its menu first: HACS caches its release list. The
-fix comes with the integration release (currently 2.37.18, which requires
-library `>=1.0.0rc62`); restarting alone does not upgrade an installed library.
+fix comes with the integration release (currently 2.44.1, which requires
+library `>=1.4.1,<1.5`); restarting alone does not upgrade an installed library.
 Confirm your HA version under **Settings -> About**.
 
 ## Camera stream won't load in the browser
@@ -315,10 +315,10 @@ go2rtc. The interval is `AIDOT_HEALTH_LINE_S`; `0` turns the line off.
 
 ## A device you removed in the AiDot app still shows in Home Assistant
 
-Expected. A device the vendor cloud no longer serves goes `unavailable` here
-automatically, but its entities stay registered until you delete the device
-yourself in **Settings -> Devices & Services -> AiDot Cameras**, then pick the device
-and **Delete**. Home Assistant never removes devices on its own.
+Not for long. A device that has left the AiDot account is removed from Home
+Assistant by the integration: a camera as soon as the cloud announces the
+removal (from **2.40.0**), anything else at the next device-list refresh (every
+6 hours). A device you disabled in Home Assistant is kept.
 
 ## A leftover entity for a control that was removed
 
@@ -359,9 +359,11 @@ ffmpeg -rtsp_transport tcp -i "rtsp://<host>:8554/aidot_<id>?audio=aac"  -c copy
 From 2.30.4 that go2rtc AAC source is no longer offered, so the dialog plays at
 the right speed; 2.30.4 to 2.30.7 left it silent. From **2.30.8** the dialog
 has sound by default through the **Audio in HLS and recordings** option
-(**Configure -> Audio and recordings**): the camera library publishes its own
-AAC track, encoded in-process with timestamps that follow the camera's own
-audio clock, and only the HLS path asks go2rtc for it. Turn the option off and
+(**Configure -> Audio and recordings**; from **2.39.0** part of the
+**Publishing, and audio in HLS and recordings** choice): the camera library
+publishes its own AAC track, encoded in-process with timestamps that follow the
+camera's own audio clock, and only the HLS path asks go2rtc for it. Pick a
+"no audio in HLS and recordings" mode and
 the dialog is silent, at the right speed. WebRTC cards
 ([Dashboard cards](Dashboard-cards)) carry the camera's own audio untouched
 either way. Moving to a different card does not fix the speed on an older
@@ -372,7 +374,7 @@ bad timestamps unchanged.
 
 Live view is served over **go2rtc WebRTC** (low-latency) whenever go2rtc is
 reachable: each camera publishes its video and audio straight into go2rtc
-(**Direct publish into go2rtc**, on by default since 2.35.0) and the
+(direct publish, the default since 2.35.0) and the
 integration hands Home Assistant the go2rtc RTSP URL. Nothing is ever published
 into Home Assistant's built-in go2rtc: with only that one, a standard (DTLS)
 camera is served on a local port that it pulls, and an SDES camera is not
@@ -413,9 +415,11 @@ To fix an existing file: stop go2rtc, delete the second copy of the duplicated
 below it), start go2rtc. The warning's text from library 1.0.0rc41 on quotes
 go2rtc's reason (`mapping key ... already defined`).
 
-## The PTZ camera's HLS view or recording is blank with "In-sync audio for recordings" on, while the live view works
+## The PTZ camera's HLS view or recording is blank in the in-sync publishing mode, while the live view works
 
-The camera answered in H.265 despite the H.264 pin (it does so in roughly one
+The in-sync mode is the default of **Publishing, and audio in HLS and
+recordings** (before 2.39.0, the "In-sync audio for recordings" switch). The
+camera answered in H.265 despite the H.264 pin (it does so in roughly one
 open in seven), and only an H.264 session can feed the in-sync stream. From
 library **1.0.0rc42** (integration 2.33 and later) such a session is abandoned
 and re-opened, up to twice; the log line is `sent video payload type 97 against
@@ -461,9 +465,9 @@ AiDot mobile app to confirm the camera's cloud plan is active. See
 3. **Update to 2.8.5 or later.** Earlier versions reloaded the integration on
    every account-token refresh, which re-primed the motion poll and dropped any
    event that landed just after - so motion (and occupancy) could look stuck.
-4. If events consistently never arrive, **reload** the integration: the
- **Reload** button on the AiDot device, the entry's `...` menu, or **Settings ->
-   Devices & Services -> AiDot Cameras**.
+4. If events consistently never arrive, **reload** the integration from the
+   entry's `...` menu under **Settings -> Devices & Services -> AiDot
+   Cameras** (the **Reload** button on the AiDot device is gone from 2.39.0).
 5. **Check whose account Home Assistant is signed in with.** Motion events come
    from the camera's cloud event list, and that list is only populated for the
    account that **owns the home** - a member the home is *shared to* reads an
@@ -482,8 +486,8 @@ motion/occupancy dropping out, so update to the latest first.
 
 If it still reloads, your AiDot credentials have likely expired or changed: go to
 **Settings -> Devices & Services -> AiDot Cameras -> Reconfigure** and re-enter them. To
-reload on demand, use the **Reload** button on the AiDot device or the entry's
-`...` menu.
+reload on demand, use the entry's `...` menu (the **Reload** button on the
+AiDot device is gone from 2.39.0).
 
 ## LAN control is not attaching to cameras
 

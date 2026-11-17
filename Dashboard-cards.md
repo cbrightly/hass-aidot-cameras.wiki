@@ -18,8 +18,9 @@ is several seconds away.
 
 > **Sound.** The cards below carry the camera's own audio, untranscoded. Home
 > Assistant's built-in HLS more-info dialog (what the Picture cards open) has
-> sound too, by default since 2.30.8, through the **Audio in HLS and
-> recordings** option ([Configuration options](Configuration-options)); it was
+> sound too, by default since 2.30.8, through the **Publishing, and audio in
+> HLS and recordings** option ([Configuration options](Configuration-options);
+> called Audio in HLS and recordings before 2.39.0); it was
 > silent from 2.30.4 to 2.30.7 - see
 > [Live view plays in slow motion](Troubleshooting#live-view-plays-in-slow-motion-about-a-tenth-of-real-speed)
 > for why.

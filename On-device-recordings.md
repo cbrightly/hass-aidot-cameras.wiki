@@ -102,9 +102,12 @@ Reading the card requires an **open connection to the camera**: 15-21 seconds on
 a mains camera, up to 70 on a battery one, and it wakes the camera. Reading the
 cloud, by contrast, is a fraction of a second.
 
-So the listing is taken only when a connection already exists for some other
-reason - a live view, or a motion event - and the cached list is at least 15
-minutes old. Opening the folder just shows you the last one taken.
+So the listing is taken only when a pre-warm opens a connection for some other
+reason - the start-up warm-up, the re-warm after a card playback, or a motion
+event with **Pre-connect on motion** on (off by default from 2.38.0) - and the
+cached list is at least 15 minutes old. A mains camera held warm opens no new
+pre-warm, so after the start-up listing its list is refreshed by the button
+below. Opening the folder just shows you the last one taken.
 
 ### Battery cameras: listing while you watch
 
@@ -165,8 +168,10 @@ different facts and only one of them is something the camera actually said.
 - **"No card" is only shown when the camera says so.** Most cameras report
   nothing at all about their slot, and those keep the neutral wording. An absent
   reading is not evidence a model cannot report.
-- **The list is capped by what one reply carries.** The reply is paged and there
-  is no continuation request, so a truncated list says "The camera sent a partial
+- **A listing can still arrive incomplete.** The camera answers in pages, all
+  from one request, and every page is read (before 2.38.0 only the first was,
+  so the newest days could be missing). If the end of the listing never
+  arrives, the list says "The camera sent a partial
   list - there may be more on the card than is shown" rather than silently
   looking complete.
 - **Playback on three models only** - the ones that have played a recording end

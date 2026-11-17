@@ -33,7 +33,7 @@ so it can be added.
 | `sensor.<camera>_stream_status` | **Stream status** (diagnostic) - streaming, connecting, waking, retrying, dormant, off or idle, with **Last end reason** and **Failed attempts** as attributes. Stays available while the camera is offline or asleep. See [Troubleshooting](Troubleshooting#a-camera-card-is-blank-and-nothing-says-why). From **2.44.0** | Enabled |
 | `sensor.<camera>_last_connect_time` | **Last connect time** (diagnostic) - seconds the last successful open took from its start to first media. From **2.44.0** | Disabled |
 | `update.<camera>_firmware` | **Firmware** (diagnostic) - the installed firmware version and the one the AiDot cloud has on offer, checked every 12 hours; reads *update available* when they differ. **Read-only: there is no install button**, firmware is still installed from the AiDot app. The cloud answers the check, so a sleeping battery camera is not woken for it and the entity stays available while the camera is offline or asleep. From **2.44.0** | Enabled |
-| `sensor.battery` | Battery percentage (battery-powered models) | Disabled |
+| `sensor.battery` | Battery percentage (battery-powered models). On by default from 2.39.0; one an earlier release created disabled stays disabled until you enable it | Enabled |
 | `sensor.sd_card_status` | **SD card** - whether a card is fitted: `Card in slot` / `Slot empty` | Disabled |
 | `sensor.wifi_rssi` | Camera Wi-Fi signal strength (dBm) - handy for diagnosing a buffering/jittery camera | Disabled |
 | `switch.motion_detection` | Enable / disable motion detection | Enabled |
@@ -46,8 +46,8 @@ so it can be added.
 | `switch.<camera>_auto_siren` | **Auto alarm** (Automatic siren before 2.39.0; the entity id is unchanged) -- whether the camera sounds its own siren by itself. Separate from `siren.<camera>_siren`, which sounds it now. |
 | `switch.<camera>_auto_siren_on_motion` | Fire the auto alarm on motion. Inert while **Auto alarm** is off. |
 | `switch.<camera>_auto_siren_on_person` | Fire the auto alarm only on a person. Inert while **Auto alarm** is off. |
-| `switch.<camera>_glass_break_detection` | Fire the auto alarm on glass break, on a camera that reports it (the app's "Glass Break Detected"). From **2.39.0**. |
-| `switch.<camera>_camera_audio_in_ha_stream` | **Camera audio (in HA stream)** - SDES cameras (battery models and the mains PTZ); toggles whether this camera's HA live stream includes audio, overriding the global option. Only affects HA's stream (not recordings/app); applies on the next view | Enabled |
+| `switch.<camera>_auto_alarm_on_glass_break` | Fire the auto alarm on glass break, on a camera that reports it (the app's "Glass Break Detected"). From **2.39.0**. |
+| `switch.<camera>_camera_audio_in_ha_stream` | **Camera audio (in HA stream)** - SDES cameras (battery models and the mains PTZ); toggles whether this camera's HA live stream includes audio (the global option it used to override is gone from 2.39.0). Only affects HA's stream (not recordings/app); applies on the next view | Enabled |
 | `light.<camera>_floodlight` | White floodlight/spotlight (models with one) - a **light** entity (config), off the switch domain | Enabled |
 | `siren.<camera>_siren` | Siren - a **siren** entity (config), off the switch domain | Enabled |
 | `switch.<camera>_timestamp_overlay` | **Watermark** (Timestamp overlay before 2.39.0): the timestamp burned into the video (`OSDEnable`). Only on a model whose profile declares it. | Enabled |
@@ -55,7 +55,7 @@ so it can be added.
 | `camera.<camera>` on/off | From **2.40.0** each camera takes `camera.turn_off` and `camera.turn_on`, the switch the AiDot app shows on its live screen. Off, the camera stops streaming and recording and the entity reads **off** (it stays available); on, it streams again within about 15 s. While a camera is off the integration pauses its reconnects instead of retrying. | - |
 | `button.<camera>_reboot` | **Reboot**, as the app's "Reboot Device". A press means the request was sent; the camera is gone for about a minute. Refused while the cloud reports the camera offline. From **2.39.0**. | Enabled |
 | `switch.<camera>_floodlight_automation` | **Light when someone appears** -- the camera works its own floodlight on a detection. Renamed in 2.23.0; the entity ID is unchanged | Enabled |
-| `select.<camera>_light_stays_on_for` | How long the floodlight stays on after it triggers: 20 / 30 / 40 / 50 seconds. Only on models that DECLARE the setting (the battery L2 line) - the M3 Pro line reports a value it then ignores. From 2.23.0, corrected in 2.23.1 | Enabled |
+| `select.<camera>_light_stays_on_for` | **Linger duration** (Light stays on for before 2.39.0; the entity id is unchanged) - how long a person must stay before the camera triggers: 20 / 30 / 40 / 50 seconds. It is not the light's on-time. Only on models that DECLARE the setting (the battery L2 line) - the M3 Pro line reports a value it then ignores. From 2.23.0, corrected in 2.23.1 | Enabled |
 | `number.<camera>_light_brightness` | Floodlight brightness 10-100. The floor is 10, not 0: zero is outside the camera's range, and off is the floodlight itself. On every camera that reports it, which was verified on the camera rather than assumed - from 2.23.0 | Enabled |
 | `select.<camera>_light_behavior` | Constant or Flash when the floodlight triggers. Only on models that DECLARE the setting (the battery L2 line) - from 2.24.0 | Enabled |
 | `switch.<camera>_voice_prompts` | Spoken prompts from the camera speaker | Enabled |
@@ -99,8 +99,8 @@ Three things worth knowing:
 **Removed in 2.15.0: `switch.<camera>_ir_light`.** The camera acknowledged every write to it and kept its own value - confirmed by reading the value back on two M3 Pro units - so it was a control that did nothing and reported success. Night vision still drives the IR cut filter via `select.<camera>_night_vision`.
 
 > Entities marked **Disabled** are created but not enabled by default. Enable
-> them from the device page if you need them (e.g. `sensor.battery` on a
-> battery model, or the PTZ buttons on a PTZ camera).
+> them from the device page if you need them (e.g. `sensor.wifi_rssi`, or
+> the PTZ buttons on a PTZ camera).
 
 ## Data updates
 

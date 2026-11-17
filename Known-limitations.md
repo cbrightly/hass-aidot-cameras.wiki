@@ -18,7 +18,7 @@
   plan. Recordings on the camera's own SD card need no plan - see
   [On-device recordings](On-device-recordings).
 - **On-device recordings play on the PTZ, L2 and M3 Pro only** (integration
-  2.38.0b1 and later), and the first play of each is fetched off the card,
+  2.38.0 and later), and the first play of each is fetched off the card,
   taking about the clip's length, with the live view paused meanwhile. Other
   models list them only. A night recording made at a low frame rate plays at
   the right speed but its sound stops about a quarter of the way in; the AiDot
@@ -33,8 +33,8 @@
   about why. An A001064 now returns its full listing.
 - **Listing the SD card costs a camera connection.** 15-21 s on a mains camera,
   up to 70 s on battery, and it wakes the camera - so browsing the folder never
-  refreshes it. The list is taken when a connection is already open for another
-  reason, or when you press the per-camera Refresh button. A battery camera is
+  refreshes it. The list is taken when a pre-warm opens a connection (the
+  start-up warm-up, for one), or when you press the per-camera Refresh button. A battery camera is
   never pre-warmed, so only the button lists its card, unless the **List the SD
   card when a battery camera is viewed** option (2.44.0, off by default) is on;
   see [On-device recordings](On-device-recordings).
@@ -54,7 +54,8 @@
   handshake runs before video appears - the camera starts sending in about
   2.4-3.3 s on a mains standard model, 2.3-2.8 s on a mains SDES model, and
   3-6 s on a battery (L2) model. A warm view starts immediately. Once connected the stream is low-latency over go2rtc
-  WebRTC; subsequent views, and motion-pre-warmed views of mains cameras, are
+  WebRTC; subsequent views, and motion-pre-warmed views of mains cameras
+  (**Pre-connect on motion**, off by default from 2.38.0), are
   quicker. The mains
   warm-hold option keeps recently-viewed mains cameras warm. See
   [Cameras](Cameras).
@@ -91,8 +92,9 @@
 - **H.265 sessions take the slower path, and the default asks for H.264.** The
   cameras offer both codecs. A session that answers in H.265 is served through
   the ffmpeg path rather than published straight into go2rtc, and cannot feed
-  the in-sync recording stream. The **Pin camera video to H.264** option (on by
-  default since 2.35.0) asks every camera to stay on H.264, because H.265
+  the in-sync recording stream. Every camera is asked to stay on H.264 (always
+  from 2.39.0; before that the **Pin camera video to H.264** option, on by
+  default since 2.35.0), because H.265
   breaks players that use Media Source Extensions - the Home Assistant iOS app
   among them shows about one frame per keyframe. The PTZ model (A001064) still
   answers H.265 roughly one open in seven despite the pin; since library
