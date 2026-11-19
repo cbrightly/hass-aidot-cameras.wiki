@@ -25,7 +25,7 @@ aiortc runs unchanged on av 17 - so the integration installs normally on HA
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, open the AiDot repository in HACS and use
 **Update information** from its menu first: HACS caches its release list. The
-fix comes with the integration release (currently 2.44.2, which requires
+fix comes with the integration release (currently 2.45.0, which requires
 library `>=1.4.1,<1.5`); restarting alone does not upgrade an installed library.
 Confirm your HA version under **Settings -> About**.
 
