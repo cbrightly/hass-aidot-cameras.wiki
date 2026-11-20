@@ -25,8 +25,8 @@ aiortc runs unchanged on av 17 - so the integration installs normally on HA
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, open the AiDot repository in HACS and use
 **Update information** from its menu first: HACS caches its release list. The
-fix comes with the integration release (currently 2.45.0, which requires
-library `>=1.4.1,<1.5`); restarting alone does not upgrade an installed library.
+fix comes with the integration release (currently 2.46.0, which requires
+library `>=1.5.0,<1.6`); restarting alone does not upgrade an installed library.
 Confirm your HA version under **Settings -> About**.
 
 ## Camera stream won't load in the browser
@@ -94,6 +94,25 @@ kept while the next one streams, so *Streaming* with a reason reads as
 A second sensor, **Last connect time** (diagnostic, disabled by default), is how
 many seconds the last successful open took from its start to the first media.
 Failed attempts and the waits between them are not in it.
+
+## A repair says a camera presented a certificate it did not use before
+
+From **2.46.0** (library 1.5.0), each standard (DTLS) camera's security
+certificate is learned on its first connections and pinned once 3 connections
+in a row present the same one. After that, a connection that presents a
+different certificate is refused: the live view stays dark, the camera's
+**Stream status** shows *Certificate not trusted* as its last end reason, and
+**Settings -> Repairs** shows *\<camera\> presented a certificate it did not
+use before*.
+
+That is expected after a factory reset, a firmware update or a replacement of
+the camera. It can also mean that another device on your network is answering
+in the camera's place. If you reset, updated or replaced the camera, open the
+repair and trust the new certificate: the camera's next connection records it,
+and it is pinned again after a few connections. If you did none of these, check
+your network first. The pins are kept in Home Assistant's storage, so a restart
+does not start the learning again. Battery and PTZ (SDES) cameras do not use
+DTLS and are not affected.
 
 ## A repair says a camera has a weak Wi-Fi signal
 
