@@ -232,6 +232,10 @@ Home Assistant takes up less of that limit than it did:
 | 2.48.0 | A camera is told to close a session the integration gives up on, instead of holding a viewer slot until its own timeout (library 1.5.4). |
 | 2.48.0 | The cameras are stopped when Home Assistant shuts down, so a restart no longer leaves every camera holding a viewer slot until its own timeout. |
 
+From **2.51.0** a camera that keeps refusing Home Assistant's stream as busy
+says so under **Settings -> Repairs**, instead of only looking broken. See
+[Troubleshooting](Troubleshooting#a-repair-says-a-camera-is-busy-and-refuses-its-live-view).
+
 ## DTLS retries
 
 Connections to DTLS-mode cameras are probabilistic per attempt; the integration

@@ -101,7 +101,9 @@
   Home Assistant holds with nobody watching can in turn keep the AiDot app or
   an Alexa screen (Fire TV, Echo Show) from connecting, which is why from
   **2.47.0** an unwatched mains camera is let go after 30 s by default.
-  Recorded clips and snapshots are unaffected.
+  Recorded clips and snapshots are unaffected. From **2.51.0** a camera that
+  stays busy gets a repair issue; see
+  [Troubleshooting](Troubleshooting#a-repair-says-a-camera-is-busy-and-refuses-its-live-view).
 
 - **`aidot.sleep` does not make a battery camera sleep sooner.** The cloud
   accepts the request, but measured on the A001513 the camera sleeps on its

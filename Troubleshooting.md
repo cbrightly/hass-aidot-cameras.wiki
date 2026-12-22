@@ -25,8 +25,8 @@ aiortc runs unchanged on av 17 - so the integration installs normally on HA
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, open the AiDot repository in HACS and use
 **Update information** from its menu first: HACS caches its release list. The
-fix comes with the integration release (currently 2.50.1, which requires
-library `>=1.5.13,<1.6`); restarting alone does not upgrade an installed library.
+fix comes with the integration release (currently 2.51.0, which requires
+library `>=1.5.14,<1.6`); restarting alone does not upgrade an installed library.
 Confirm your HA version under **Settings -> About**.
 
 ## Camera stream won't load in the browser
@@ -97,7 +97,7 @@ kept while the next one streams, so *Streaming* with a reason reads as
 | **Camera stopped answering** | Media and the camera's connectivity answers both stopped (SDES cameras). |
 | **No media** | The camera answered the open and then sent nothing. A weak Wi-Fi signal is one cause - see the next section. |
 | **Wrong video codec** | The camera sent the other video codec than the one asked for; the session is reopened. |
-| **Camera busy** | The camera refused the stream because every viewer it serves at once is taken by something else, usually the AiDot app or an Alexa screen. Close its live view there. From **2.47.0**, with **Mains camera warm-hold** above 0 and nobody watching in Home Assistant, the stream stops asking a busy camera until the next view. |
+| **Camera busy** | The camera refused the stream because every viewer it serves at once is taken by something else, usually the AiDot app or an Alexa screen. Close its live view there. From **2.47.0**, with **Mains camera warm-hold** above 0 and nobody watching in Home Assistant, the stream stops asking a busy camera until the next view. From **2.51.0** a camera that stays busy raises a repair; see [A repair says a camera is busy](#a-repair-says-a-camera-is-busy-and-refuses-its-live-view). |
 | **Camera not ready** | The camera answered that it is not ready yet (still waking, encoder cold). |
 | **Could not connect** | The open failed for another reason: no answer, or no path to the camera was established. |
 | **Internal error** | The stream loop ended on an unexpected error. Worth a bug report with the log. |
@@ -167,6 +167,39 @@ counted as a stalled view. The library lets a few cameras open at a time, so on
 a dashboard that opens several cold battery cameras together the later ones
 wait behind the first; that wait used to be timed as part of the camera's own
 start, and could raise the repair on a camera with a low signal.
+
+## A repair says a camera is busy and refuses its live view
+
+From **2.51.0**, **Settings -> Repairs** can show *\<camera\> is busy and
+refuses its live view*. A camera serves a limited number of viewers at once,
+across every app and device, and with all of them taken by something else
+(the AiDot app, an Alexa screen, another program connected to the same camera,
+such as a second Home Assistant) it refuses Home Assistant's stream as busy.
+Before 2.51.0 the only sign was *Camera busy* as the **Stream status** sensor's
+last end reason, so the camera looked broken.
+
+The repair names the camera. It is raised once both of these hold:
+
+- at least **4** stream requests in a row have been refused as busy; and
+- there are **5 minutes** or more between the first and the last of them.
+
+What to do:
+
+1. Close the camera's live view in the AiDot app and anywhere else it is open.
+2. Wait about two minutes. A camera can keep a viewer's place for about that
+   long after the viewer leaves (the library's documented figure, not
+   something measured for this release).
+3. Open the live view in Home Assistant again.
+
+The repair clears when the camera streams again.
+
+One refusal is normal and raises nothing. Neither does:
+
+- a battery camera that is asleep or waking;
+- a camera that is switched off;
+- a camera the cloud reports offline.
+
+A camera that streams today behaves as before.
 
 ## Camera connects but the picture stays blank (no video)
 
@@ -337,7 +370,7 @@ to the log as hex. That dump was at INFO, so it reached ordinary log files; it i
 now truncated to a short prefix. If you keep old log files or have shared one for
 support, they may contain it.
 
-## Fixed in 2.47.0 to 2.50.1: update first
+## Fixed in 2.47.0 to 2.51.0: update first
 
 Faults fixed since the 2.46.0 release that have no section of their own. If
 you see one of these, update the integration and restart Home Assistant.
@@ -367,6 +400,8 @@ you see one of these, update the integration and restart Home Assistant.
 | A view opened just as a camera's idle time runs out stops a few seconds in, and has to be opened again. | 2.50.0 (library 1.5.12) |
 | `aidot.talk`, `tts.speak` or an announcement sits out its clip's full length, up to 5 minutes, after the session carrying it has closed. | 2.50.0 (library 1.5.12) |
 | What is said through a battery or PTZ camera plays with a hole in it, or comes back as an echo. See [Two-way audio](Two-way-audio#battery-and-ptz-cameras-talk-in-one-piece-no-echo). | 2.50.1 (library 1.5.13) |
+| A talk on a battery or PTZ camera that did not start is reported as started. Found by reading the code; not seen on a camera. See [Two-way audio](Two-way-audio#a-talk-that-did-not-start-is-no-longer-reported-as-started). | 2.51.0 (library 1.5.14) |
+| A packet the library could not read ends a battery or PTZ camera's stream until it is reopened. Two malformed packets could each do it, from any sender on the network that could reach the camera-facing port; such a packet is now dropped. Never seen from a camera. | 2.51.0 (library 1.5.14) |
 
 ## Reading the health line
 
@@ -664,9 +699,11 @@ taken the camera refuses one more as busy. Snapshots and recorded clips are
 unaffected.
 
 **Home Assistant cannot open the camera.** Its **Stream status** sensor shows
-*Camera busy* as the last end reason. Close the live view in the AiDot mobile
+*Camera busy* as the last end reason, and from **2.51.0** a camera that stays
+busy raises a repair that names it. Close the live view in the AiDot mobile
 app, on an Alexa screen (Fire TV, Echo Show) and anywhere else it is open,
-then open it in Home Assistant again.
+wait about two minutes, then open it in Home Assistant again. See
+[A repair says a camera is busy](#a-repair-says-a-camera-is-busy-and-refuses-its-live-view).
 
 **The AiDot app or an Alexa screen cannot open the camera.** Update first;
 three causes on Home Assistant's side are fixed:

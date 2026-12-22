@@ -138,3 +138,16 @@ way.
 > played one of two short talks. That was wrong: it was read from the camera's
 > own microphone, and that camera cancels what its own speaker plays out of
 > what its microphone sends. Heard by a second camera, every talk was played.
+
+## A talk that did not start is no longer reported as started
+
+From **2.51.0** (library 1.5.14), on a battery or PTZ camera, for the
+microphone button, `aidot.talk` and the speaker media player alike. The command
+that opens the camera's speaker could fail to go out, and the talk was still
+reported as started, its audio sent at a speaker that never opened. The command
+is now sent again, and a talk whose command never goes is reported as failed.
+A talk also reaches a camera whose media comes through the library's own
+relay, where it was sent and never heard.
+
+Both were found by reading the code and tested on loopback; neither has been
+seen on a camera, and no talk was played for this release.

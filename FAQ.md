@@ -60,7 +60,9 @@ A camera serves a **limited number of viewers at once**, across every app and
 device, and a session Home Assistant holds is one of them. With all of them
 taken (the AiDot app, an Alexa screen) the camera refuses one more as busy.
 Close the live view in the app first. Snapshots and recorded clips are
-unaffected.
+unaffected. From **2.51.0** a camera that keeps refusing Home Assistant's
+stream as busy says so under **Settings -> Repairs**; see
+[Troubleshooting](Troubleshooting#a-repair-says-a-camera-is-busy-and-refuses-its-live-view).
 
 It works the other way too. Until 2.47.0 Home Assistant held a session on
 every mains camera around the clock, which could keep the AiDot app or an
