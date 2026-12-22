@@ -24,7 +24,10 @@ most recent handful - and the browser shows them. A recording the camera has
 no picture for simply shows none. (This shipped broken in 2.41.0 and was
 removed in 2.42.0; the cause was a one-value bug - the request named each
 recording in milliseconds where the camera wanted seconds - fixed in library
-1.3.3.)
+1.3.3.) From **2.49.4** a picture already held for a recording still on the
+card is kept when a refresh brings none: before that, pressing **Refresh
+on-device recordings** replaced the pictures shown with whatever that listing
+got, which is nothing when the thumbnail request times out.
 
 ## Playing a recording
 
@@ -65,6 +68,12 @@ recording is ever fetched in the background.
 
 A recording that played in full is kept for **7 days**, so replays in that time
 need no camera at all.
+
+From **2.47.0** the clip page has a **Download** button that saves the
+recording as an H.264 MP4, named after the camera and the time it was recorded
+(see [Cloud recordings](Cloud-recordings#saving-a-clip)). A download never
+fetches a recording from the camera's card: one that is no longer cached
+answers "play it again, then download it".
 
 ## Deleting a recording
 

@@ -3,7 +3,7 @@
 | Type | Confirmed models | Entities / features |
 |---|---|---|
 | **Wi-Fi light** | Any AiDot / Leedarson RGB, RGBW, CCT, or dimmable-white bulb | `light` - on/off, brightness, color, color temperature |
-| **IPC camera** | M3 Pro (LK.IPC.A000088), L2 battery (LK.IPC.A001513), PTZ model (LK.IPC.A001064) | See camera entities below |
+| **IPC camera** | M3 Pro (LK.IPC.A000088), L2 battery (LK.IPC.A001513), PTZ model (LK.IPC.A001064). The battery models LK.IPC.A001108 and LK.IPC.A001360 are recognised only: handled as the A001513 is, with no unit to test on | See camera entities below |
 
 | **Gateway / hub** | A BLE hub on the account (a B1 Plus, say) | Listed by the account but gets **no device and no entities** here, and the lights behind it are not reachable through this integration (BLE-mesh support was dropped); the hub still works from the AiDot app. From 2.36.0 it is listed under `unclaimed` in the integration's Diagnostics, with why |
 
@@ -33,10 +33,12 @@ so it can be added.
 | `sensor.<camera>_stream_status` | **Stream status** (diagnostic) - streaming, connecting, waking, retrying, dormant, off or idle, with **Last end reason** and **Failed attempts** as attributes. Stays available while the camera is offline or asleep. See [Troubleshooting](Troubleshooting#a-camera-card-is-blank-and-nothing-says-why). From **2.44.0** | Enabled |
 | `sensor.<camera>_last_connect_time` | **Last connect time** (diagnostic) - seconds the last successful open took from its start to first media. From **2.44.0** | Disabled |
 | `update.<camera>_firmware` | **Firmware** (diagnostic) - the installed firmware version and the one the AiDot cloud has on offer, checked every 12 hours; reads *update available* when they differ. **Read-only: there is no install button**, firmware is still installed from the AiDot app. The cloud answers the check, so a sleeping battery camera is not woken for it and the entity stays available while the camera is offline or asleep. From **2.44.0** | Enabled |
+| `binary_sensor.<camera>_online` | **Online** (diagnostic) - connected while the AiDot cloud reports the camera online, disconnected while it reports it offline (when the camera's other entities read unavailable), so an automation can act on a camera dropping off. It reads the flag the camera's regular 5-minute cloud poll already fetches, so it adds no requests, and it stays available while the camera is offline. From **2.48.0** | Enabled |
 | `sensor.battery` | Battery percentage (battery-powered models). On by default from 2.39.0; one an earlier release created disabled stays disabled until you enable it | Enabled |
+| `binary_sensor.<camera>_charging` | **Charging** - on while a battery camera reports it is charging, as the app's charging icon does. It comes from the cloud device list the integration already refreshes, so it never wakes the camera. It appears on cameras that report charging (the A001513), once they have, and never on mains cameras. From **2.49.0** | Enabled |
 | `sensor.sd_card_status` | **SD card** - whether a card is fitted: `Card in slot` / `Slot empty` | Disabled |
 | `sensor.wifi_rssi` | Camera Wi-Fi signal strength (dBm) - handy for diagnosing a buffering/jittery camera | Disabled |
-| `switch.motion_detection` | Enable / disable motion detection | Enabled |
+| `switch.motion_detection` | Enable / disable motion detection. From **2.49.0** the `camera.enable_motion_detection` and `camera.disable_motion_detection` actions drive the same setting, the camera entity's `motion_detection` attribute shows the camera's real setting, and a camera that refuses the change says so | Enabled |
 | `switch.status_led` | Camera status LED | Enabled |
 | `switch.microphone` | **Microphone (audio privacy)** - OFF disables ALL camera audio (recordings + two-way talk), camera-wide | Enabled |
 | `switch.<camera>_human_detection` | **Person detection** (called Human detection before 2.39.0; the entity id is unchanged) -- the camera reports a person rather than plain motion. Mains cameras. |
@@ -52,7 +54,9 @@ so it can be added.
 | `siren.<camera>_siren` | Siren - a **siren** entity (config), off the switch domain | Enabled |
 | `switch.<camera>_timestamp_overlay` | **Watermark** (Timestamp overlay before 2.39.0): the timestamp burned into the video (`OSDEnable`). Only on a model whose profile declares it. | Enabled |
 | `switch.<camera>_hdr` | **WDR** (HDR before 2.39.0). Only on a model whose profile declares it: the L2 battery line does not, so it has no WDR, as in the app. | Enabled |
-| `camera.<camera>` on/off | From **2.40.0** each camera takes `camera.turn_off` and `camera.turn_on`, the switch the AiDot app shows on its live screen. Off, the camera stops streaming and recording and the entity reads **off** (it stays available); on, it streams again within about 15 s. While a camera is off the integration pauses its reconnects instead of retrying. | - |
+| `camera.<camera>` on/off | From **2.40.0** each camera takes `camera.turn_off` and `camera.turn_on`, the switch the AiDot app shows on its live screen. Off, the camera stops streaming and recording; on, it streams again within about 15 s. The camera entity stays available and keeps reading **idle** while off, because Home Assistant's camera state has no "off"; the camera's **Stream status** sensor and its speaker media player read off, so use one of those in an automation or a dashboard condition. While a camera is off the integration pauses its reconnects instead of retrying. | - |
+| `media_player.<camera>_speaker` | **Speaker** - the camera's speaker as a media player. `tts.speak`, Assist announcements and the media browser (audio only) play through it, by the same path as `aidot.talk`. It reads Playing while it speaks and Off while the camera is switched off; its volume is the camera's speaker volume, on cameras that report one. See [Two-way audio](Two-way-audio#the-speaker-as-a-media-player). From **2.49.0** | Enabled |
+| `number.<camera>_warm_hold` | **Warm-hold** (configuration; mains cameras only) - seconds this camera's session stays open after its last viewer, overriding the integration-wide **Mains camera warm-hold** option for this camera alone; `0` keeps it always warm. Until it is changed it follows the option (its `follows_integration_option` attribute says which). See [Configuration options](Configuration-options#warm-hold-for-one-camera). From **2.48.0** | Enabled |
 | `button.<camera>_reboot` | **Reboot**, as the app's "Reboot Device". A press means the request was sent; the camera is gone for about a minute. Refused while the cloud reports the camera offline. From **2.39.0**. | Enabled |
 | `switch.<camera>_floodlight_automation` | **Light when someone appears** -- the camera works its own floodlight on a detection. Renamed in 2.23.0; the entity ID is unchanged | Enabled |
 | `select.<camera>_light_stays_on_for` | **Linger duration** (Light stays on for before 2.39.0; the entity id is unchanged) - how long a person must stay before the camera triggers: 20 / 30 / 40 / 50 seconds. It is not the light's on-time. Only on models that DECLARE the setting (the battery L2 line) - the M3 Pro line reports a value it then ignores. From 2.23.0, corrected in 2.23.1 | Enabled |
@@ -110,7 +114,13 @@ Three things worth knowing:
   state, night-vision mode, IR state) - refreshed from the AiDot cloud every
  **5 minutes**.
 - **Device list** (to detect newly added / removed devices without a restart) -
-  refreshed every **6 hours**.
+  refreshed every **6 hours** when the account has a camera. From **2.48.0** a
+  device added to the account appears within about **5 minutes** on such an
+  account (each camera's regular cloud poll fetches the account's device list
+  and notices it), and an account with no camera refreshes its device list
+  every **30 minutes** instead. A device removed from the account goes at the
+  next full refresh or at once on a reload (a camera as soon as the cloud
+  announces the removal).
 - **Motion events** - cloud-polled roughly every **30 seconds**.
 
 From **2.39.0** the per-model controls follow the camera model's cloud profile,

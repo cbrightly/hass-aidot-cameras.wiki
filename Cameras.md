@@ -12,18 +12,25 @@ low-latency once connected. Each camera publishes its video and audio straight
 into go2rtc from the integration's own process (direct publish, the default
 since 2.35.0 and from 2.39.0 part of the **Publishing, and audio in HLS and
 recordings** choice), and the integration hands Home Assistant the
-go2rtc RTSP URL. Nothing is published into Home Assistant's built-in go2rtc:
-with only that one, a standard (DTLS) camera is served on a local port that it
-pulls, and with no go2rtc at all it falls back to Home Assistant's **HLS**
-pipeline (higher latency).
+go2rtc RTSP URL. Nothing is published into Home Assistant's built-in go2rtc.
+The cameras publish into a go2rtc on port 1984 (the go2rtc add-on or the
+WebRTC Camera integration) or the one `AIDOT_GO2RTC_API` names; from
+**2.50.0**, when there is neither, the integration runs a second, private
+go2rtc of its own, and Home Assistant's go2rtc pulls each camera from it.
+Where none of those is there, a standard (DTLS) camera is served on a local
+port that Home Assistant's go2rtc pulls, and with no go2rtc at all it falls
+back to Home Assistant's **HLS** pipeline (higher latency).
 
-> **SDES cameras need a separate go2rtc.** The SDES models (the L2 battery
-> cameras and the A001064 PTZ) only publish; they have no local port to pull.
-> Home Assistant's built-in go2rtc cannot take a published stream, so with only
-> that one they are not streamed, and **Settings -> Repairs** shows *No go2rtc
-> to publish SDES cameras into*. Install the **go2rtc** add-on or the **WebRTC
-> Camera** integration (answering on `127.0.0.1:1984`), or on Home Assistant
-> Core set `AIDOT_GO2RTC_API` to a go2rtc you run, and restart.
+> **SDES cameras need a go2rtc they can publish into.** The SDES models (the
+> L2 battery cameras and the A001064 PTZ) only publish; they have no local
+> port to pull, and Home Assistant's built-in go2rtc cannot take a published
+> stream. From **2.50.0** that needs nothing installed on Home Assistant OS or
+> Container: the integration's own go2rtc takes them when no other one is
+> there, and an install that has the go2rtc add-on or the WebRTC Camera
+> integration is not changed. On Home Assistant Core with no go2rtc program
+> they are not streamed, and **Settings -> Repairs** shows *No go2rtc to
+> publish SDES cameras into*. See
+> [Installation](Installation#which-go2rtc-the-cameras-use).
 
 Media flows **LAN-direct** when the camera is on the same network as Home
 Assistant. When they are on different networks, media is relayed through the
@@ -89,10 +96,30 @@ already up; a fresh viewer still pays go2rtc's pipeline startup.
 
 ### Keeping cameras warm
 
-- **Mains cameras**: the **warm-hold** option (default `0` = always warm) keeps
-  the session alive so opening the camera is always instant. Set a positive
-  window in [Configuration options](Configuration-options) to let unwatched
-  cameras go dormant instead.
+- **Mains cameras**: the **Mains camera warm-hold** option keeps the session
+  open for a while after the last viewer leaves, so a quick re-view is
+  instant. From **2.47.0** the default is 30 s (before, it was `0`, never
+  release): after that the camera is let go, and the next view reconnects in
+  about 2.4-3.3 s. The reason is that a camera serves a limited number of
+  viewers at once, across every app and device, and a session Home Assistant
+  holds is one of them: held around the clock with nobody watching, it could
+  keep the AiDot app or an Alexa screen (Fire TV, Echo Show) from connecting.
+  Viewers are counted by go2rtc, so Frigate or an NVR reading from go2rtc
+  counts, and keeps the camera streaming while it reads. The start-up warm-up
+  still runs, and a camera it warmed that nobody opens is let go after about a
+  minute.
+
+  Set the window to `0` in [Configuration options](Configuration-options) to
+  hold mains cameras warm around the clock anyway. An installation whose
+  options were saved while the default was 0 keeps 0.
+
+  From **2.48.0** each mains camera also has a **Warm-hold** number on its
+  device page (seconds) that overrides the window for that camera alone, for
+  example `0` to keep one camera always warm while the others are let go.
+  Until it is changed, and again once it is set back to the integration-wide
+  value, the camera follows the integration-wide option (its
+  `follows_integration_option` attribute says which). A change applies from
+  the camera's next session and does not reload the integration.
 
   > **Some cameras cannot be held warm, and are better off dormant.** A few
   > models stop sending video once nobody is watching, and drop the connection
@@ -100,9 +127,10 @@ already up; a fresh viewer still pays go2rtc's pipeline startup.
   > reconnected over and over - on one PTZ that was six reconnects in a day,
   > each leaving a brief burst of damaged timestamps that can make a
   > `camera.record` fail while live view is unaffected. If you see repeated
-  > reconnects on an idle camera, give it a positive warm-hold window (120 s is
-  > a reasonable start) so it goes dormant between views instead. The cost is
-  > the cold-open delay above on the next view.
+  > reconnects on an idle camera that is held warm (a warm-hold of `0`), give
+  > it a positive warm-hold window (the default 30 s, or 120 s) so it goes
+  > dormant between views instead. The cost is the cold-open delay above on
+  > the next view.
 - **Battery cameras**: warm-hold is ignored; from 2.36.0 they are never held
   warm and are not pre-warmed on motion either - a stream opens only when
   someone views the camera, and closes again within about half a minute of
@@ -187,12 +215,22 @@ every camera - warm or cold - can stream at once. Set the
 warm cameras count against it while held. The practical limit on a small host
 is CPU: each live mains camera decrypts its stream in-process.
 
-## One live viewer per camera (app contention)
+## A limited number of viewers per camera (app contention)
 
-Each camera serves a **single live session at a time**. If the AiDot mobile app
-has the camera's live view open, Home Assistant cannot connect (and vice versa).
-Close the live view in the app before streaming in Home Assistant. **Recorded
-clips and snapshots are unaffected.**
+A camera serves a **limited number of viewers at once**, across every app and
+device, and a session Home Assistant holds is one of them. With all of them
+taken by something else (the AiDot mobile app, an Alexa screen), the camera
+refuses Home Assistant's stream as busy, and a session Home Assistant holds can
+keep the app from connecting. Close the live view in the app before streaming
+in Home Assistant. **Recorded clips and snapshots are unaffected.**
+
+Home Assistant takes up less of that limit than it did:
+
+| From | What changed |
+|---|---|
+| 2.47.0 | An unwatched mains camera is let go 30 s after its last viewer leaves, instead of being held for good (above). A busy camera nobody is watching in Home Assistant is let go too: with a warm-hold above 0, the stream stops asking it for a session until the next view (library 1.5.1). |
+| 2.48.0 | A camera is told to close a session the integration gives up on, instead of holding a viewer slot until its own timeout (library 1.5.4). |
+| 2.48.0 | The cameras are stopped when Home Assistant shuts down, so a restart no longer leaves every camera holding a viewer slot until its own timeout. |
 
 ## DTLS retries
 
@@ -204,15 +242,21 @@ retries silently, so a brief delay before a stream loads is normal.
 PTZ moves ride the **active stream session** - the camera must be streaming for
 them to reach it. Open the live view first, then issue the command. Two-way
 audio does not need one: `aidot.talk` reuses the live session when one is open
-and otherwise opens its own temporary session and closes it afterwards. See the
-linked pages for each.
+and otherwise opens its own temporary session and closes it afterwards; the
+speaker media player (2.49.0) plays by the same path. The live view's
+microphone button (2.50.0, experimental) talks over the session being watched.
+See the linked pages for each.
 
 ## Switching a camera off
 
 From **2.40.0** a camera entity supports `camera.turn_off` and `camera.turn_on`,
 the same switch the AiDot app shows on its live screen. Off, the camera keeps
 its cloud connection (its settings can still be changed) but stops streaming
-and recording; a live view shows the entity as **off** rather than unavailable.
+and recording. The camera entity stays available and keeps reading **idle**:
+Home Assistant's camera state is only idle, streaming or recording, and has no
+"off" (earlier text here said the entity reads off; it does not). The camera's
+**Stream status** sensor and, from 2.49.0, its speaker media player read
+**off**, so use one of those in an automation or a dashboard condition.
 On, it streams again within about 15 s. The integration pauses its reconnects
 while a camera is off, so an off camera costs nothing in the log or on the
 network. A camera removed from the AiDot account disappears from Home

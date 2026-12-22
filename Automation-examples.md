@@ -16,13 +16,15 @@ A cookbook of common patterns. Adjust entity ids to match your devices.
   clears.
 - **Recording review in HA** - browse and replay cloud clips in the Media panel
   (see [Cloud recordings](Cloud-recordings)).
-- **Scheduled recording from a battery camera** and **snapshot notifications
-  with your own conditions** - ready-made [blueprints](#blueprints).
+- **Scheduled recording from a battery camera**, **snapshot notifications
+  with your own conditions** and **a notification when a battery camera runs
+  low** - ready-made [blueprints](#blueprints).
 
 ## Blueprints
 
-From **2.44.0** two automation blueprints ship with the integration's
-repository. HACS installs the integration only, not blueprints, so import the
+Three automation blueprints ship with the integration's repository: two from
+**2.44.0** and the battery one from **2.49.0**. HACS installs the integration
+only, not blueprints, so import the
 ones you want by URL: **Settings -> Automations & scenes -> Blueprints ->
 Import blueprint**, paste the URL, **Preview**, then **Import blueprint**. They
 need Home Assistant 2024.10 or newer. An imported blueprint is not updated with
@@ -35,7 +37,9 @@ changes it.
   On a trigger of your choice (a time by default) it calls `aidot.wake`, waits
   a lead time (45 s by default), records with `camera.record` for a set length
   to a set file, and then optionally waits for the stream to close and calls
-  `aidot.sleep`. The camera is woken at the trigger and the recording starts
+  `aidot.sleep` (which does not shorten the camera's own wind-down of about
+  28 s; see [Services](Services)). The camera is woken at the trigger and the
+  recording starts
   one lead time later, so set the time that much earlier than the moment you
   want recorded. For battery cameras; on a mains camera the wake and the sleep
   are refused and logged, and the recording is still made. The folder of the
@@ -56,6 +60,16 @@ changes it.
   a live frame only while the camera is streaming; otherwise it is the
   camera's latest cloud event picture, refreshed at most every 5 minutes, so
   it can be the picture of an earlier event.
+- **Notify when a battery camera runs low** (from **2.49.0**):
+  `https://github.com/cbrightly/hass-aidot-cameras/blob/main/blueprints/automation/aidot/battery_low_notify.yaml`
+
+  When a camera's **Battery** sensor falls below a threshold (20% by default)
+  and stays there for a delay (10 minutes by default), it sends a notification
+  with your title and message. Choose the camera's **Charging** sensor as well
+  and nothing is sent while it is charging. It fires once per crossing; a low
+  reading after the sensor was unavailable notifies again only after a day.
+  The level comes from the AiDot cloud, updated when the camera wakes, so it
+  moves in steps; no camera is woken for it.
 
 ## Motion alert with a snapshot
 
@@ -167,6 +181,21 @@ actions:
       media: "media-source://media_source/local/please_wait.mp3"
       max_seconds: 10
 ```
+
+From **2.49.0** each camera's speaker is also a media player
+(`media_player.<camera>_speaker`), so `tts.speak` or an Assist announcement
+aimed at it plays through the camera. See
+[Two-way audio](Two-way-audio#the-speaker-as-a-media-player).
+
+## Acting on a camera that is switched off or offline
+
+A camera entity keeps reading **idle** after `camera.turn_off`: Home
+Assistant's camera state has no "off". Use the camera's **Stream status**
+sensor (or its speaker media player), which reads off, in a trigger or a
+dashboard condition. From **2.48.0** the camera's **Online** sensor reads
+disconnected while the AiDot cloud reports the camera offline, so an
+automation can act on a camera dropping off without watching for its other
+entities going unavailable.
 
 > PTZ requires an active stream, and `camera.turn_on` does not start one on a
 > camera that is already on: it is the camera's power switch. Run PTZ

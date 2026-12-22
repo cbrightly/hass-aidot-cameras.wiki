@@ -25,6 +25,12 @@ is several seconds away.
 > [Live view plays in slow motion](Troubleshooting#live-view-plays-in-slow-motion-about-a-tenth-of-real-speed)
 > for why.
 
+> **Talking.** From 2.50.0, with Home Assistant's **Two-way audio** preview
+> feature on, a camera's WebRTC live view has a microphone button that speaks
+> through the camera (experimental). The HLS dialog has no button: Home
+> Assistant offers it over WebRTC only. See
+> [Two-way audio](Two-way-audio#the-live-views-microphone-button-experimental).
+
 ## Recommended: Advanced Camera Card
 
 For a genuinely fast, always-live tile, use the HACS
@@ -63,8 +69,10 @@ dimensions:
 > The first view of an *idle* camera still pays the one-time connection handshake
 > (see [Cameras overview](Cameras#connection-timing-cold-start)); the card does
 > not change that. What it removes is the HLS dialog hop on every view after the
-> camera is warm. Pair it with the **mains warm-hold** option
-> ([Configuration options](Configuration-options)) for instant re-views.
+> camera is warm. The **mains warm-hold** option
+> ([Configuration options](Configuration-options)) keeps a camera warm for 30 s
+> after its last viewer by default (2.47.0), so a quick re-view is instant;
+> a longer window, or `0`, keeps re-views instant for longer.
 
 Install it via HACS -> **Frontend** -> search **Advanced Camera Card**. Any
 WebRTC-capable card works (e.g. AlexxIT's *WebRTC Camera*); the Advanced Camera

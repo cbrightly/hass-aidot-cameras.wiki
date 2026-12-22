@@ -13,6 +13,12 @@
   does NOT: the `aidot.talk` service opens its own session when no live view is
   running, and reuses the live one when there is. Verified against a live
   install on 2026-08-11.
+- **The live view's microphone button is experimental and has been measured
+  with test tones only**, and not on the PTZ A001064. It needs Home Assistant
+  2026.12 or newer with its **Two-way audio** preview feature on, Home
+  Assistant opened over HTTPS, and the go2rtc program Home Assistant OS and
+  Container ship; in several setups the button is shown and plays nothing.
+  See [Two-way audio](Two-way-audio#the-live-views-microphone-button-experimental).
 - **Cloud recordings require a subscription.** The Media Browser integration for
   recorded clips only works when the camera has an active AiDot cloud storage
   plan. Recordings on the camera's own SD card need no plan - see
@@ -82,12 +88,29 @@
   [Configuration options](Configuration-options)): once that window expires the
   next view is a cold start like any other. Measured 2026-09-20 on a standard
   mains camera left idle past its window, the first two HLS opens failed and the
-  third succeeded, while the live view was fine throughout. The default
-  warm-hold of `0` keeps mains cameras warm and avoids this entirely.
+  third succeeded, while the live view was fine throughout. From **2.47.0**
+  the default warm-hold is 30 s, so a mains camera nobody has watched for
+  that long is cold too. A warm-hold of `0` keeps mains cameras warm and
+  avoids this, at the cost of holding one of each camera's viewers around the
+  clock (next item).
 
-- **One live viewer per camera (AiDot-app contention).** Each camera serves a
-  single live session at a time; the AiDot app and Home Assistant cannot both
-  hold the live view. Recorded clips and snapshots are unaffected.
+- **A camera serves a limited number of viewers at once (AiDot-app
+  contention).** The limit is across every app and device, and a session Home
+  Assistant holds is one of them. With all of them taken (the AiDot app, an
+  Alexa screen) the camera refuses Home Assistant's stream as busy; a session
+  Home Assistant holds with nobody watching can in turn keep the AiDot app or
+  an Alexa screen (Fire TV, Echo Show) from connecting, which is why from
+  **2.47.0** an unwatched mains camera is let go after 30 s by default.
+  Recorded clips and snapshots are unaffected.
+
+- **`aidot.sleep` does not make a battery camera sleep sooner.** The cloud
+  accepts the request, but measured on the A001513 the camera sleeps on its
+  own about 28 s after its last keep-alive whether the sleep is sent or not.
+  To save battery, wake the camera less often. See [Services](Services).
+
+- **Firmware updates are reported, not installed.** The **Firmware** entity
+  shows when the AiDot cloud has a newer version; install it from the AiDot
+  app.
 
 - **H.265 sessions take the slower path, and the default asks for H.264.** The
   cameras offer both codecs. A session that answers in H.265 is served through
@@ -161,9 +184,22 @@
 - **SDES cameras do not stream through Home Assistant's built-in go2rtc.** The
   SDES models (the L2 battery cameras and the A001064 PTZ) can only publish
   their stream, and Home Assistant's built-in go2rtc cannot take a published
-  stream, so the integration never publishes into it. With only that go2rtc,
-  these cameras have no live view and open no session, and Settings -> Repairs
-  shows *No go2rtc to publish SDES cameras into*; standard cameras still
-  stream, pulled. A separate go2rtc fixes it: the go2rtc add-on or the WebRTC
-  Camera integration answering on `127.0.0.1:1984`, or on Home Assistant Core
-  a go2rtc you run named by `AIDOT_GO2RTC_API`. Restart after installing it.
+  stream, so the integration never publishes into it. From **2.50.0** this
+  needs nothing installed on Home Assistant OS or Container: when no other
+  go2rtc answers (the go2rtc add-on or the WebRTC Camera integration on port
+  1984, or the one `AIDOT_GO2RTC_API` names), the integration runs a second,
+  private go2rtc from the program Home Assistant ships, and these cameras
+  publish into that. See
+  [Installation](Installation#which-go2rtc-the-cameras-use).
+
+  What is left of the limit is **Home Assistant Core with no go2rtc program**
+  (or `AIDOT_GO2RTC_MANAGED=0`) and nothing on port 1984: there these cameras
+  have no live view and open no session, and Settings -> Repairs shows *No
+  go2rtc to publish SDES cameras into*; standard cameras still stream,
+  pulled. Put a go2rtc on the `PATH`, or set `AIDOT_GO2RTC_API` to one you
+  run, and restart.
+
+- **The go2rtc the integration runs itself answers this machine only.** It
+  listens on loopback, so Frigate, an NVR or VLC on another machine cannot
+  read the cameras from it. Install the go2rtc add-on or the WebRTC Camera
+  integration for that; see [What go2rtc exposes](What-go2rtc-exposes).

@@ -12,14 +12,35 @@ live streaming, motion/person events, two-way audio, PTZ, cloud-recording
 playback, and the camera control entities.
 
 **Do I need go2rtc?**
-For low-latency browser playback, yes. Standard cameras stream through Home
-Assistant's built-in go2rtc, and fall back to higher-latency HLS without any
-go2rtc. SDES cameras (the L2 battery models and the A001064 PTZ) need a
-separate go2rtc - the go2rtc add-on or the WebRTC Camera integration - and are
-not streamed at all without one; **Settings -> Repairs** says so. Lights need
-neither go2rtc nor ffmpeg. See [Installation](Installation#requirements).
+Yes, but on Home Assistant OS or Container there is nothing to install: both
+ship the go2rtc program. SDES cameras (the L2 battery models and the A001064
+PTZ) can only publish their stream, which Home Assistant's built-in go2rtc
+cannot take. From **2.50.0** the integration starts a second, private go2rtc
+of its own for them when no other one is there; before that they needed the
+go2rtc add-on or the WebRTC Camera integration and were not streamed without
+one. An install that has one of those is not changed: it is still used first.
+On Home Assistant Core with no go2rtc program these cameras are not streamed,
+and **Settings -> Repairs** says so. Lights need neither go2rtc nor ffmpeg.
+See [Installation](Installation#requirements).
 
-Registering a camera with go2rtc also makes it pullable as plain RTSP by anything that can reach go2rtc, with no Home Assistant login. See [What go2rtc exposes](What-go2rtc-exposes).
+Registering a camera with a go2rtc other machines can reach (the add-on's, the
+WebRTC Camera integration's) also makes it pullable as plain RTSP by anything
+that can reach that go2rtc, with no Home Assistant login. The integration's
+own go2rtc listens on loopback only and cannot be reached from another
+machine. See [What go2rtc exposes](What-go2rtc-exposes).
+
+**Do I still need the go2rtc add-on?**
+Only to read the cameras from another machine: Frigate, an NVR or VLC. The
+go2rtc the integration runs itself answers this machine only. If you have the
+add-on or the WebRTC Camera integration, keep it; the cameras go on using it.
+
+**Can I talk through a camera?**
+Yes, three ways: the `aidot.talk` action plays a clip; from 2.49.0 each
+camera's speaker is a media player, so `tts.speak` and Assist announcements
+play through it; and from 2.50.0 the live view's microphone button speaks
+through the camera (experimental, and it needs Home Assistant 2026.12 or
+newer with its **Two-way audio** preview feature on). See
+[Two-way audio](Two-way-audio).
 
 **Why does the first view of a camera take so long?**
 A cold (idle) camera runs a proprietary handshake before video appears. The
@@ -35,8 +56,17 @@ waits it out rather than failing. See
 [Cameras](Cameras#connection-timing-cold-start).
 
 **Why can't Home Assistant connect while the AiDot app is open?**
-Each camera serves only **one live session at a time**. Close the live view in
-the app first. Snapshots and recorded clips are unaffected.
+A camera serves a **limited number of viewers at once**, across every app and
+device, and a session Home Assistant holds is one of them. With all of them
+taken (the AiDot app, an Alexa screen) the camera refuses one more as busy.
+Close the live view in the app first. Snapshots and recorded clips are
+unaffected.
+
+It works the other way too. Until 2.47.0 Home Assistant held a session on
+every mains camera around the clock, which could keep the AiDot app or an
+Alexa screen (Fire TV, Echo Show) from connecting. From **2.47.0** an
+unwatched mains camera is let go 30 s after its last viewer leaves; see
+**Mains camera warm-hold** in [Configuration options](Configuration-options).
 
 **Where did the HD/SD toggle go?**
 Removed in 2.11.9. Cameras accept the command and report the new value back, but

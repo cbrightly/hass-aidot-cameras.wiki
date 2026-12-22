@@ -25,12 +25,33 @@ rtsp://<host running go2rtc>:8554/aidot_<id12>
 
 Read the exact list from go2rtc itself at `/api/streams`.
 
+## It needs a go2rtc other machines can reach
+
+That URL works against the **go2rtc** add-on, the **WebRTC Camera**
+integration's go2rtc, or one named by `AIDOT_GO2RTC_API`.
+
+From **2.50.0**, an install with none of those has the cameras on a go2rtc the
+integration runs itself (see
+[Installation](Installation#which-go2rtc-the-cameras-use)). That server
+listens on loopback only, so it cannot be reached from another machine: to
+read the cameras from Frigate, an NVR or VLC, keep or install the go2rtc
+add-on or the WebRTC Camera integration.
+
+Other programs on the same machine cannot use the integration's own server
+either. Its API asks for a user name and password that the integration makes
+up at each start, serves only the two paths the integration calls, and takes
+no stream that runs a program; its files are under the configuration directory
+(`.cache/aidot/`). go2rtc 1.9.14, 1.9.15 and 1.10.0 enforce those settings. A
+go2rtc ignores settings it does not know, so after each start the integration
+tests the lock; one that does not hold is stopped again, said once in the log,
+and not used.
+
 ## What you can do with it
 
-Point **Frigate**, an NVR, or a player such as VLC straight at that URL. It
-costs the camera nothing extra: these cameras serve a single live viewer at a
-time, and everything pulling from go2rtc shares the one session the integration
-already holds. A second direct connection to the camera would not.
+Point **Frigate**, an NVR, or a player such as VLC straight at that URL. You
+get the camera without a second cloud connection or a second session on the
+camera: a camera serves a limited number of viewers at once, and everything
+pulling from go2rtc shares the one session the integration already holds.
 
 ## It has no password until you give it one
 
@@ -57,8 +78,9 @@ and the URL then takes the form you would expect:
 rtsp://someone:something-long@<host>:8554/aidot_<id12>
 ```
 
-Verified against go2rtc 1.9.14, the version Home Assistant ships. With a live
-publisher on the stream, from another machine:
+Verified against go2rtc 1.9.14 (the version Home Assistant 2026.9 and 2026.10
+ship; later versions were not re-checked for this). With a live publisher on
+the stream, from another machine:
 
 | Request | Result |
 | --- | --- |
@@ -77,11 +99,20 @@ nothing. Test from a different machine.
   binds its RTSP port on all interfaces unless configured otherwise, and Home
   Assistant's bundled go2rtc and a standalone one differ. If you would rather
   not use credentials, bind it to loopback or firewall the port.
-- **A stream carries media only while the camera has a live session.** With the
-  default **Mains camera warm-hold** of `0` (always warm) a mains camera holds
-  one continuously, so its stream is pullable around the clock. Give it a
-  positive warm-hold and it carries media while someone is watching plus that
-  window afterwards. Battery cameras are only live on demand.
+- **A stream carries media only while the camera has a live session.** That
+  is while something reads it and for the **Mains camera warm-hold** window
+  after (30 s by default from **2.47.0**). Frigate or an NVR pulling from
+  go2rtc counts as a viewer, so it keeps the camera streaming for as long as
+  it reads. With a warm-hold of `0` (the default before 2.47.0, and still what
+  an install that saved it has) a mains camera holds a session continuously,
+  so its stream is pullable around the clock. Battery cameras are only live on
+  demand.
+- **Nothing on a go2rtc other machines can reach takes a microphone.** The
+  live view's microphone button (2.50.0, see [Two-way audio](Two-way-audio))
+  needs a stream source that takes audio, and whoever can open a stream that
+  has it can speak through the camera. That source is only ever put on the
+  integration's own, loopback-only go2rtc; the add-on's or the WebRTC Camera
+  integration's server, and whatever else reads it, sees no change.
 - **The integration's own serve is loopback only.** It listens on `127.0.0.1`,
   and the underlying library warns if decrypted media is ever served on an
   address that is not loopback. go2rtc is the part that reaches the network.

@@ -5,6 +5,12 @@ entity. `aidot.ptz` requires the camera to be **streaming** - open the live
 view first. `aidot.talk` does not: it reuses the live session when one is open
 and otherwise opens its own temporary session and closes it afterwards.
 
+From **2.47.1** the six are registered once when the integration starts, so
+they stay available while the entry is retrying its setup (the cloud
+unreachable) or waiting for you to sign in again. Before that an automation
+calling one at such a time failed with "action not found". Names, fields and
+behaviour are unchanged.
+
 ## `aidot.talk` - two-way audio
 
 Play an audio clip through a camera's speaker (push-to-talk / announce).
@@ -23,7 +29,14 @@ data:
   max_seconds: 30
 ```
 
-See [Two-way audio](Two-way-audio) for details and supported formats.
+From **2.50.0** (library 1.5.12) a clip ends when the session carrying it
+closes, instead of the action waiting out the clip's full length. From
+**2.50.1** a clip played through a battery or PTZ camera plays in one piece.
+
+See [Two-way audio](Two-way-audio) for details and supported formats, and for
+the two other ways to talk through a camera: its speaker media player
+(`tts.speak`, announcements; 2.49.0) and the live view's microphone button
+(2.50.0, experimental).
 
 ## `aidot.ptz` - pan / tilt / zoom
 
@@ -78,6 +91,12 @@ again about 25 seconds later). Call it about 45 seconds before the recording.
 Refused on a mains camera, which never sleeps. Needs integration 2.41.0 or
 later.
 
+From **2.49.4** one hold runs per camera: a later `aidot.wake` replaces the
+hold of an earlier one, and `aidot.sleep` ends it. Before that each wake
+started its own keep-alive renewals, so repeated wakes renewed the camera
+several times over, a shorter hold changed nothing, and the renewals went on
+after a sleep request.
+
 | Field | Required | Default | Description |
 |---|---|---|---|
 | `hold` | no | 60 | Seconds to keep the camera awake after the wake, until a view opens (0-300; 0 sends the wake alone). |
@@ -91,13 +110,17 @@ data:
   hold: 90
 ```
 
-## `aidot.sleep` - send a battery camera back to sleep
+## `aidot.sleep` - ask a battery camera to sleep
 
-The request the app sends when its live view closes: the camera sleeps at
-once instead of about 25 seconds after its last keep-alive. Useful after a
-scheduled recording. Refused while the camera is streaming or fetching a card
-recording (the stream's own keep-alive would undo it), and on a mains camera.
-Needs integration 2.41.0 or later.
+The request the app sends when its live view closes. The cloud accepts it, but
+**it does not make the camera sleep any sooner**: measured on three A001513
+cameras, the camera sleeps on its own about 28 seconds after its last
+keep-alive whether the sleep is sent or not. Earlier text here said the camera
+sleeps at once; that was corrected in **2.47.0**, with no change in behaviour.
+To save battery, wake the camera less often. From **2.49.4** it does end the
+hold of an earlier `aidot.wake`. Refused while the camera is streaming or
+fetching a card recording, and on a mains camera. Needs integration 2.41.0 or
+later.
 
 ```yaml
 service: aidot.sleep
@@ -132,3 +155,13 @@ data:
 ```
 
 See [On-device recordings](On-device-recordings).
+
+## Home Assistant's own actions on a camera
+
+These are not `aidot.*` services, but the integration answers them:
+
+| Action | What it does | From |
+|---|---|---|
+| `camera.turn_off` / `camera.turn_on` | The switch the AiDot app shows on its live screen: off, the camera stops streaming and recording until turned on. See [Cameras](Cameras#switching-a-camera-off). | 2.40.0 |
+| `camera.enable_motion_detection` / `camera.disable_motion_detection` | Drive the same setting as the **Motion detection** switch. The camera entity's `motion_detection` attribute shows the camera's real setting, and a camera that refuses the change says so. | 2.49.0 |
+| `tts.speak`, Assist announcements and the media browser, on `media_player.<camera>_speaker` | Play through the camera's speaker, by the same path as `aidot.talk`. See [Two-way audio](Two-way-audio#the-speaker-as-a-media-player). | 2.49.0 |

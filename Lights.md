@@ -23,6 +23,10 @@ switch are reflected in Home Assistant promptly.
   [Installation](Installation)).
 - Standard Home Assistant light features apply: include them in scenes, use
   transitions, and group them as you would any other light.
+- From **2.47.1** a call that sets brightness and a color applies both.
+  Before that only one of brightness, color temperature or RGBW was sent per
+  call, so a scene or an action that set a bulb's brightness and color
+  together changed the brightness and dropped the color.
 
 ## A light on another network
 

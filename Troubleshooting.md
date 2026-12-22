@@ -25,29 +25,40 @@ aiortc runs unchanged on av 17 - so the integration installs normally on HA
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, open the AiDot repository in HACS and use
 **Update information** from its menu first: HACS caches its release list. The
-fix comes with the integration release (currently 2.46.0, which requires
-library `>=1.5.0,<1.6`); restarting alone does not upgrade an installed library.
+fix comes with the integration release (currently 2.50.1, which requires
+library `>=1.5.13,<1.6`); restarting alone does not upgrade an installed library.
 Confirm your HA version under **Settings -> About**.
 
 ## Camera stream won't load in the browser
 
-Which cameras can stream depends on which go2rtc there is:
+Which cameras can stream depends on which go2rtc there is (the order they are
+tried in is under [Installation](Installation#which-go2rtc-the-cameras-use)):
 
 - **Home Assistant's built-in go2rtc** is part of Home Assistant itself (the
   `go2rtc` integration, loaded by `default_config:`), not an add-on, and it
-  cannot take a stream a camera publishes. Standard (DTLS) cameras stream
-  through it - it pulls them from a local port. **SDES cameras (the L2
-  battery models and the A001064 PTZ) only publish, so with nothing else they
-  are not streamed at all**, and **Settings -> Repairs** shows *No go2rtc to
-  publish SDES cameras into*.
+  cannot take a stream a camera publishes, so nothing is published into it.
+  **SDES cameras (the L2 battery models and the A001064 PTZ) only publish**,
+  so they need another go2rtc.
 - **A separate go2rtc** takes every camera: the **go2rtc** add-on or the
-  **WebRTC Camera** integration answering on `127.0.0.1:1984`, or, on Home
-  Assistant Core, a go2rtc you run yourself named by `AIDOT_GO2RTC_API`.
+  **WebRTC Camera** integration answering on `127.0.0.1:1984`, or a go2rtc you
+  run yourself named by `AIDOT_GO2RTC_API`.
+- **The integration's own go2rtc**, from **2.50.0**: with no separate one, the
+  integration starts a private go2rtc from the program Home Assistant OS and
+  Container ship, the cameras publish into it and Home Assistant's go2rtc
+  pulls each camera from it. Before 2.50.0 the SDES cameras were not streamed
+  at all on such an install.
 
-So if only the SDES cameras fail, install the go2rtc add-on (or the WebRTC
-Camera integration) and restart Home Assistant; the Repairs issue clears once a
-go2rtc answers. If every camera fails, confirm that whichever go2rtc you use is
-running - for the add-on, **Settings -> Add-ons -> go2rtc**.
+If only the SDES cameras (battery, PTZ) fail:
+
+| What you see | What to do |
+|---|---|
+| The integration is older than 2.50.0 and there is no go2rtc add-on | Update. On Home Assistant OS or Container no add-on is needed from 2.50.0. |
+| Home Assistant restarted a few minutes ago | Wait. An install that has had a go2rtc on port 1984 waits five minutes for it after a restart before the integration starts its own; on its first start after the update to 2.50.0 the integration waits about a minute, once. A battery or PTZ camera viewed meanwhile says in the log that it is waiting. |
+| **Settings -> Repairs** shows *No go2rtc to publish SDES cameras into* | Nothing answers on port 1984 and the integration could not run its own: the system has no go2rtc program (Home Assistant Core, unless you installed one on the `PATH`), or it did not start. The log says why, in a line starting `go2rtc: this integration's own server`. Install the go2rtc add-on or the WebRTC Camera integration; on Core, put a go2rtc on the `PATH` or set `AIDOT_GO2RTC_API` to one you run. Restart; the issue clears once a go2rtc answers. |
+
+The log line `go2rtc: publishing to ...` says which go2rtc is in use. If every
+camera fails, confirm that whichever go2rtc you use is running - for the
+add-on, **Settings -> Add-ons -> go2rtc**.
 
 ## A camera card is blank and nothing says why
 
@@ -60,7 +71,7 @@ which:
 | **Streaming** | A session is up and media has been seen on it. |
 | **Connecting** | An open is in flight, or a session is up and has not delivered media yet. |
 | **Waking** | The same on a battery camera, whose open includes its wake. |
-| **Retrying** | An open failed or a session ended badly, and the next try is being waited for. A camera the cloud reports offline reads this too. |
+| **Retrying** | An open failed or a session ended badly, and the next try is being waited for. A camera the cloud reports offline reads this too; from **2.48.0** its **Online** sensor says whether it is. |
 | **Dormant** | Given up after repeated sessions without media. Nothing reopens until the next live view. |
 | **Off** | The camera's own switch is off (`camera.turn_off`, or the AiDot app's live-screen switch). |
 | **Idle** | Nobody is watching and no background stream is running. |
@@ -86,7 +97,7 @@ kept while the next one streams, so *Streaming* with a reason reads as
 | **Camera stopped answering** | Media and the camera's connectivity answers both stopped (SDES cameras). |
 | **No media** | The camera answered the open and then sent nothing. A weak Wi-Fi signal is one cause - see the next section. |
 | **Wrong video codec** | The camera sent the other video codec than the one asked for; the session is reopened. |
-| **Camera busy** | The camera refused the stream because it has no free session. Check that the AiDot app's live view is closed. |
+| **Camera busy** | The camera refused the stream because every viewer it serves at once is taken by something else, usually the AiDot app or an Alexa screen. Close its live view there. From **2.47.0**, with **Mains camera warm-hold** above 0 and nobody watching in Home Assistant, the stream stops asking a busy camera until the next view. |
 | **Camera not ready** | The camera answered that it is not ready yet (still waking, encoder cold). |
 | **Could not connect** | The open failed for another reason: no answer, or no path to the camera was established. |
 | **Internal error** | The stream loop ended on an unexpected error. Worth a bug report with the log. |
@@ -113,6 +124,12 @@ and it is pinned again after a few connections. If you did none of these, check
 your network first. The pins are kept in Home Assistant's storage, so a restart
 does not start the learning again. Battery and PTZ (SDES) cameras do not use
 DTLS and are not affected.
+
+The repair clears itself once the camera streams again. From **2.47.0** the
+integration's **Download diagnostics** keeps the last refusal for each camera
+as `dtls_pin_last_refusal`: when it happened (UTC), how many refusals there
+have been and when the camera streamed again. Times and a count only, kept
+until Home Assistant restarts or the camera leaves the account.
 
 ## A repair says a camera has a weak Wi-Fi signal
 
@@ -144,6 +161,12 @@ Two limits worth knowing:
 - **The count starts again after a Home Assistant restart.** It is kept in
   memory, so the issue needs a fresh half hour of readings and three stalled
   views after one.
+
+From **2.49.4** (library 1.5.10) a camera that only waited its turn is not
+counted as a stalled view. The library lets a few cameras open at a time, so on
+a dashboard that opens several cold battery cameras together the later ones
+wait behind the first; that wait used to be timed as part of the camera's own
+start, and could raise the repair on a camera with a low signal.
 
 ## Camera connects but the picture stays blank (no video)
 
@@ -248,6 +271,14 @@ battery telemetry. A camera on that path is given the battery idle window instea
 of the mains **warm-hold**, so every re-view paid a full cold start - exactly what
 the warm-hold exists to avoid.
 
+**From 2.47.0 a slower re-view can also be the new default, not a fault.** The
+**Mains camera warm-hold** default went from 0 (never release) to 30 s, so a
+mains camera nobody has watched for 30 s is let go, and the next view
+reconnects in about 2.4-3.3 s. An installation whose options were saved while
+the default was 0 keeps 0. To keep a camera warm around the clock anyway, set
+the option to `0`, or from **2.48.0** set that one camera's **Warm-hold**
+number to `0`; see [Configuration options](Configuration-options).
+
 Note the floor is a hard `>=0.13.2`: Home Assistant only installs a requirement it
 does not already satisfy, so an older library stays in place - and the fix stays
 inert - until the floor moves.
@@ -306,6 +337,37 @@ to the log as hex. That dump was at INFO, so it reached ordinary log files; it i
 now truncated to a short prefix. If you keep old log files or have shared one for
 support, they may contain it.
 
+## Fixed in 2.47.0 to 2.50.1: update first
+
+Faults fixed since the 2.46.0 release that have no section of their own. If
+you see one of these, update the integration and restart Home Assistant.
+
+| What you saw | Fixed in |
+|---|---|
+| Standard cameras stop connecting on a system with cryptography 51. It is built on OpenSSL 4.1, whose larger DTLS 1.3 hello the cameras never answered; a camera session is now kept to DTLS 1.2. | 2.47.0 (library 1.5.1) |
+| A brief DNS or connect blip at stream open is logged as an ERROR each time, though the open is retried anyway. It is now a WARNING, and an ERROR only once the failures have gone on for a minute. | 2.47.0 (library 1.5.1) |
+| A second view of a battery or PTZ camera makes the first view nudge the camera, pulling against the newer one. | 2.47.0 (library 1.5.1) |
+| An automation calling `aidot.talk`, `aidot.ptz`, `aidot.wake`, `aidot.sleep`, `aidot.stop_sd_playback` or `aidot.delete_sd_recording` fails with "action not found" while the integration is retrying its setup or waiting for you to sign in. | 2.47.1 |
+| Several cameras need a new token at once, one of them gives up mid-refresh, and the others fail with an error or wait forever, quietly stopping another camera's stream. | 2.47.1 (library 1.5.2) |
+| A scene or action that sets a bulb's brightness and colour together changes the brightness and drops the colour. | 2.47.1 |
+| Two battery cameras that are slow to wake, or never send video, hold every other camera's stream open back for over a minute. | 2.47.2 (library 1.5.3) |
+| After the integration is reloaded, the log shows "Connection refused" for a camera every few minutes until Home Assistant restarts (a camera with its "preload stream" option on). | 2.47.2 |
+| The log shows `Error occurred: [Errno 101] Network unreachable` or `Please login again.` from the light library as an ERROR. Both are routine and are now WARNINGs. | 2.47.2 |
+| Home Assistant OS backups include the played clips (up to 512 MiB). See [Cloud recordings](Cloud-recordings). | 2.47.2 |
+| The log shows "Error muxing first keyframe" when Home Assistant's stream starts on the in-sync HLS path. | 2.48.0 (library 1.5.4) |
+| A PTZ or battery camera's view is pulled away by a snapshot. | 2.48.0 (library 1.5.4) |
+| A battery camera nobody is watching is kept awake longer than set, across reopened views. | 2.48.0 (library 1.5.4) |
+| While the internet or DNS is down, the log shows `async_get ClientError: Cannot connect to host ...` as an ERROR on every device-list fetch. It is now a WARNING; an outage that lasts is still reported as before. | 2.49.0 |
+| M3 Pro cameras send their video twice, and the log shows "no frame to publish" warnings. | 2.49.1 (library 1.5.6 and 1.5.7) |
+| A camera behind a second router (a mesh node or extender in router mode) shows decode errors, broken pictures and doubled, clipped audio. | 2.49.2 (library 1.5.8) |
+| The log shows "Error doing job: ... exception in shielded future" on Home Assistant 2026.10 and later. | 2.49.2 |
+| A battery or PTZ camera's view in an ffmpeg publishing mode, or the playback of a card recording on one, fails to start and waits for its retry (a port clash). | 2.49.4 (library 1.5.10) |
+| `tts.speak` or an announcement on one camera makes every other camera's speaker wait until the clip ends. | 2.49.4 |
+| Pressing **Refresh on-device recordings** makes the card recordings' thumbnails disappear. | 2.49.4 |
+| A view opened just as a camera's idle time runs out stops a few seconds in, and has to be opened again. | 2.50.0 (library 1.5.12) |
+| `aidot.talk`, `tts.speak` or an announcement sits out its clip's full length, up to 5 minutes, after the session carrying it has closed. | 2.50.0 (library 1.5.12) |
+| What is said through a battery or PTZ camera plays with a hole in it, or comes back as an echo. See [Two-way audio](Two-way-audio#battery-and-ptz-cameras-talk-in-one-piece-no-echo). | 2.50.1 (library 1.5.13) |
+
 ## Reading the health line
 
 Every live session logs one INFO line a minute under
@@ -332,12 +394,35 @@ session started. SDES cameras carry no frame figures.
 camera on another subnet. The counts are the library's own view of the stream, before
 go2rtc. The interval is `AIDOT_HEALTH_LINE_S`; `0` turns the line off.
 
+## A device you added in the AiDot app has not appeared yet
+
+From **2.48.0** a device added to the AiDot account appears within about 5
+minutes when the account has a camera: each camera's regular 5-minute cloud
+poll already fetches the account's device list, and a device in it that is not
+set up yet triggers a refresh at once. An account with no camera has no such
+poll, so its device list is refreshed every 30 minutes. Before 2.48.0 a new
+device appeared at the next device-list refresh, every 6 hours.
+
 ## A device you removed in the AiDot app still shows in Home Assistant
 
 Not for long. A device that has left the AiDot account is removed from Home
 Assistant by the integration: a camera as soon as the cloud announces the
-removal (from **2.40.0**), anything else at the next device-list refresh (every
-6 hours). A device you disabled in Home Assistant is kept.
+removal (from **2.40.0**), anything else at the next full device-list refresh
+(every 6 hours with a camera on the account; from **2.48.0** every 30 minutes
+without one), or at once on a reload.
+
+- **A device you disabled in Home Assistant is kept.** From **2.49.0** its
+  device page offers **Delete** once it has left the account. Home Assistant
+  refuses the delete for the account itself and for anything the account
+  still has (it would only come back).
+- **A device another integration also uses is only detached** (from
+  **2.49.4**). On Home Assistant before 2026.10 a device can belong to several
+  integrations (one that registered the same MAC address, say); the whole
+  device used to be removed, and the other integration's entities on it with
+  it. A device that is this integration's alone is removed as before.
+- From **2.47.1** a camera or light that left the account also stops being
+  polled. Before that it went on being polled every five minutes until Home
+  Assistant restarted, logging an update failure each time.
 
 ## A leftover entity for a control that was removed
 
@@ -395,11 +480,16 @@ Live view is served over **go2rtc WebRTC** (low-latency) whenever go2rtc is
 reachable: each camera publishes its video and audio straight into go2rtc
 (direct publish, the default since 2.35.0) and the
 integration hands Home Assistant the go2rtc RTSP URL. Nothing is ever published
-into Home Assistant's built-in go2rtc: with only that one, a standard (DTLS)
-camera is served on a local port that it pulls, and an SDES camera is not
-streamed (see above). With no go2rtc at all a standard camera falls back to
-Home Assistant's HLS pipeline (higher latency) - so confirm go2rtc is running
-(above).
+into Home Assistant's built-in go2rtc. The cameras publish into a go2rtc on
+port 1984 or the one `AIDOT_GO2RTC_API` names, or, from **2.50.0**, into the
+integration's own. Where none of those is there (Home Assistant Core with no
+go2rtc program), a standard (DTLS) camera is served on a local port that Home
+Assistant's go2rtc pulls, and an SDES camera is not streamed (see above). With
+no go2rtc at all a standard camera falls back to Home Assistant's HLS pipeline
+(higher latency) - so confirm go2rtc is running (above).
+
+The other common cause is the card: the default Picture cards play through
+Home Assistant's HLS dialog. See [Dashboard cards](Dashboard-cards).
 
 Note: the **first view of an idle camera always has the handshake delay** (see
 [Cameras](Cameras#connection-timing-cold-start)) before WebRTC takes over.
@@ -416,6 +506,39 @@ view - it reuses the live session when one is open and otherwise opens its own
 temporary session and closes it afterwards - so if it reports this error the
 camera could not be reached at all (asleep, off the network, or held by the
 AiDot app's live view); the error's wording predates that behaviour.
+
+## The live view's microphone button is missing, or plays nothing
+
+The button is from **2.50.0** and experimental; see
+[Two-way audio](Two-way-audio#the-live-views-microphone-button-experimental).
+
+For a camera's live view to have it:
+
+- Home Assistant is **2026.12** or newer, with **Two-way audio** switched on
+  under **Settings -> System -> Labs**;
+- the integration was reloaded, or Home Assistant restarted, after the feature
+  was switched on;
+- the view is a WebRTC live view (the HLS dialog has no button; Home Assistant
+  offers it over WebRTC only);
+- Home Assistant is opened over **HTTPS** (a browser gives a plain `http://`
+  page no microphone);
+- `AIDOT_CARD_TALK=0` is not set.
+
+The talk goes through the integration's own go2rtc, which is started from the
+go2rtc program Home Assistant OS and Container ship. The button is shown and
+plays nothing where that cannot be done:
+
+- there is no go2rtc program on the machine (Home Assistant Core);
+- `AIDOT_GO2RTC_MANAGED=0` is set, which switches the integration's own
+  go2rtc off;
+- the camera has an **orientation** set in its settings (Home Assistant reads
+  that camera through ffmpeg, and it gets no return channel);
+- it is a standard camera that Home Assistant pulls with no go2rtc in
+  between;
+- Home Assistant's `go2rtc:` `url:` points at the server the cameras use.
+
+A talk whose audio is no longer being played (the session carrying it went
+away) is ended after 3 s, so the next press starts a new one.
 
 ## Every live view has dropped to HLS at once; the log shows `go2rtc: add stream 'aidot_...' failed http=400` for every camera
 
@@ -476,6 +599,12 @@ Recorded clips require an **active AiDot cloud storage subscription**. Check the
 AiDot mobile app to confirm the camera's cloud plan is active. See
 [Cloud recordings](Cloud-recordings).
 
+If clips and card recordings stopped playing after the integration was
+reloaded, or after a setup that had to be retried, **update to 2.49.4**. The
+hardware encoder check is shared by every clip, and a reload while it ran
+cancelled it for all of them, so each clip request was dropped until the check
+had finished by itself or Home Assistant restarted.
+
 ## Motion events are not firing
 
 1. Check that `switch.motion_detection` is **on** for the camera.
@@ -508,6 +637,17 @@ If it still reloads, your AiDot credentials have likely expired or changed: go t
 reload on demand, use the entry's `...` menu (the **Reload** button on the
 AiDot device is gone from 2.39.0).
 
+Two faults around signing in again were fixed in **2.47.1**:
+
+- **You were asked to sign in again though the stored login still worked.** A
+  camera's five-minute poll that found both tokens gone started
+  reauthentication at once. It now tries the stored login first, as the
+  account refresh already did, polls once more, and asks you only if that
+  fails.
+- **The reauthentication form failed after a background re-login.** The saved
+  data was replaced with a login reply that has no country, so a later form
+  failed with a KeyError. The new token is now merged into the saved data.
+
 ## LAN control is not attaching to cameras
 
 Enable **Local camera control** in the integration options (**Settings -> Devices
@@ -518,6 +658,21 @@ subnet** as the Home Assistant host.
 
 ## A camera in the AiDot app blocks Home Assistant (or vice versa)
 
-Each camera serves **one live session at a time**. Close the live view in the
-AiDot mobile app before streaming in Home Assistant. Snapshots and recorded clips
-are unaffected.
+A camera serves a **limited number of viewers at once**, across every app and
+device, and a session Home Assistant holds is one of them. With all of them
+taken the camera refuses one more as busy. Snapshots and recorded clips are
+unaffected.
+
+**Home Assistant cannot open the camera.** Its **Stream status** sensor shows
+*Camera busy* as the last end reason. Close the live view in the AiDot mobile
+app, on an Alexa screen (Fire TV, Echo Show) and anywhere else it is open,
+then open it in Home Assistant again.
+
+**The AiDot app or an Alexa screen cannot open the camera.** Update first;
+three causes on Home Assistant's side are fixed:
+
+| Cause | Fixed in |
+|---|---|
+| Home Assistant held a session on every mains camera around the clock with nobody watching. The **Mains camera warm-hold** default is now 30 s after the last viewer leaves instead of 0 (never release). An installation whose options were saved while the default was 0 keeps 0: set it to 30, or any positive number of seconds, under [Configuration options](Configuration-options). | 2.47.0 |
+| An open that was cancelled or failed left the camera holding a viewer slot until its own timeout. The camera is now told to close the session. | 2.48.0 (library 1.5.4) |
+| A restart of Home Assistant left every camera's session open, and each camera kept a viewer slot until its own timeout ran out. The cameras are now stopped when Home Assistant shuts down. | 2.48.0 |
