@@ -399,7 +399,7 @@ you see one of these, update the integration and restart Home Assistant.
 | Pressing **Refresh on-device recordings** makes the card recordings' thumbnails disappear. | 2.49.4 |
 | A view opened just as a camera's idle time runs out stops a few seconds in, and has to be opened again. | 2.50.0 (library 1.5.12) |
 | `aidot.talk`, `tts.speak` or an announcement sits out its clip's full length, up to 5 minutes, after the session carrying it has closed. | 2.50.0 (library 1.5.12) |
-| What is said through a battery or PTZ camera plays with a hole in it, or comes back as an echo. See [Two-way audio](Two-way-audio#battery-and-ptz-cameras-talk-in-one-piece-no-echo). | 2.50.1 (library 1.5.13) |
+| What is said through a battery or PTZ camera plays with a hole in it. (A battery camera can still send some of it back to the viewer.) See [Two-way audio](Two-way-audio#battery-and-ptz-cameras-talk-in-one-piece). | 2.50.1 (library 1.5.13) |
 | A talk on a battery or PTZ camera that did not start is reported as started. Found by reading the code; not seen on a camera. See [Two-way audio](Two-way-audio#a-talk-that-did-not-start-is-no-longer-reported-as-started). | 2.51.0 (library 1.5.14) |
 | A packet the library could not read ends a battery or PTZ camera's stream until it is reopened. Two malformed packets could each do it, from any sender on the network that could reach the camera-facing port; such a packet is now dropped. Never seen from a camera. | 2.51.0 (library 1.5.14) |
 

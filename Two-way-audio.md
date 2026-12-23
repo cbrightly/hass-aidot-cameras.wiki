@@ -108,31 +108,36 @@ What to know:
 **What has been measured so far is test tones.** An A000088 plays them, as
 picked up by its own microphone. A battery A001513 plays every one in one
 piece, as heard by a second camera in earshot; the tone is first heard about
-two seconds after it begins. The PTZ A001064 has not been measured. Nobody has
-yet stood at a camera and listened.
+two seconds after it begins. So does the PTZ A001064, apart from breaks of
+about a tenth of a second. Nobody has yet stood at a camera and listened.
 
-## Battery and PTZ cameras: talk in one piece, no echo
+## Battery and PTZ cameras: talk in one piece
 
 From **2.50.1** (library 1.5.13) what is said through a battery or PTZ camera
-plays in one piece and does not come back as an echo. That covers every way of
-speaking through these cameras: the microphone button, `aidot.talk` and the
-speaker media player.
+plays in one piece. That covers every way of speaking through these cameras:
+the microphone button, `aidot.talk` and the speaker media player. On a battery
+camera the viewer can still hear some of it come back (see below).
 
 The camera was sent audio only while something was being said; the vendor's
 app sends silence the rest of the time, and the camera turns out to need that.
 Once a view has been talked through, the integration now keeps that silence
 going until the view's session ends. Views nobody talks through are unchanged.
 
-Measured on one battery A001513 through the microphone button's path, with a
-second camera in earshot as the listener:
+Measured with test tones of 2 s, three to a view, with a second camera in
+earshot as the listener:
 
-| | Each test tone | Echo back to the viewer |
+| | Each test tone | Sent back to the viewer |
 |---|---|---|
-| Before 2.50.1 | Played, with a hole of 0.2 to 0.5 s in it | Two of three tones |
-| From 2.50.1 | Played in one piece | None |
+| A001513, before 2.50.1 | Played, with a hole of 0.2 to 0.5 s in it | Two of three tones |
+| A001513, 2.50.1, microphone button | Played in one piece | None at the tone's own pitch |
+| A001513, 2.51.0, `aidot.talk` | Played in one piece | All three, one of them only as an overtone |
+| A001064 (PTZ), 2.51.0, `aidot.talk` | Played, with one or two breaks of about 0.1 s | None: its microphone does not pick up its own speaker |
 
-It has not been measured on the PTZ A001064, which is spoken through the same
-way.
+> **A correction.** This page and the 2.50.1 release note said a talk no
+> longer comes back as an echo. A second run did not bear that out: a battery
+> A001513 cancels its own speaker on some talks and not on others. The first
+> run also looked only at each tone's own pitch, so it could have missed
+> overtones.
 
 > **A correction to the 2.50.0 release note.** It said a battery A001513
 > played one of two short talks. That was wrong: it was read from the camera's
@@ -149,5 +154,6 @@ is now sent again, and a talk whose command never goes is reported as failed.
 A talk also reaches a camera whose media comes through the library's own
 relay, where it was sent and never heard.
 
-Both were found by reading the code and tested on loopback; neither has been
-seen on a camera, and no talk was played for this release.
+Both were found by reading the code and tested on loopback; neither fault has
+been seen on a camera. Ordinary talks were played on 2.51.0 through one battery
+A001513 and the PTZ A001064, and every one started and was heard.
