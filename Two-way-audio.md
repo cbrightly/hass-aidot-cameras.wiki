@@ -105,18 +105,22 @@ What to know:
 - With the preview feature off, nothing about a camera's stream changes.
   `AIDOT_CARD_TALK=0` keeps the cameras out of it with the feature on.
 
-**What has been measured so far is test tones.** An A000088 plays them, as
+**What has been measured so far is test tones and one recorded sentence.** An A000088 plays them, as
 picked up by its own microphone. A battery A001513 plays every one in one
 piece, as heard by a second camera in earshot; the tone is first heard about
 two seconds after it begins. So does the PTZ A001064, apart from breaks of
-about a tenth of a second. Nobody has yet stood at a camera and listened.
+about a tenth of a second. The button itself has been pressed in Chromium
+with a recorded sentence as the microphone: a second camera heard it whole
+from both, 1.7 to 2.7 s after it was spoken. Nobody has yet stood at a camera
+and listened.
 
 ## Battery and PTZ cameras: talk in one piece
 
 From **2.50.1** (library 1.5.13) what is said through a battery or PTZ camera
 plays in one piece. That covers every way of speaking through these cameras:
 the microphone button, `aidot.talk` and the speaker media player. On a battery
-camera the viewer can still hear some of it come back (see below).
+camera a steady tone can still come back to the viewer; speech did not (see
+below).
 
 The camera was sent audio only while something was being said; the vendor's
 app sends silence the rest of the time, and the camera turns out to need that.
@@ -131,11 +135,12 @@ earshot as the listener:
 | A001513, before 2.50.1 | Played, with a hole of 0.2 to 0.5 s in it | Two of three tones |
 | A001513, 2.50.1, microphone button | Played in one piece | None at the tone's own pitch |
 | A001513, 2.51.0, `aidot.talk` | Played in one piece | All three, one of them only as an overtone |
+| A001513 and A001064, 2.51.0, microphone button, a spoken sentence | Heard whole | Not from either |
 | A001064 (PTZ), 2.51.0, `aidot.talk` | Played, with one or two breaks of about 0.1 s | None: its microphone does not pick up its own speaker |
 
 > **A correction.** This page and the 2.50.1 release note said a talk no
-> longer comes back as an echo. A second run did not bear that out: a battery
-> A001513 cancels its own speaker on some talks and not on others. The first
+> longer comes back as an echo. A second run did not bear that out for tones:
+> a battery A001513 cancels its own speaker on some and not on others. The first
 > run also looked only at each tone's own pitch, so it could have missed
 > overtones.
 
