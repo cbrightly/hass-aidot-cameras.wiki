@@ -14,7 +14,7 @@
   running, and reuses the live one when there is. Verified against a live
   install on 2026-08-11.
 - **The live view's microphone button is experimental and has been measured
-  with test tones only**, and not on the PTZ A001064. It needs Home Assistant
+  with test tones and one recorded sentence only**. It needs Home Assistant
   2026.12 or newer with its **Two-way audio** preview feature on, Home
   Assistant opened over HTTPS, and the go2rtc program Home Assistant OS and
   Container ship; in several setups the button is shown and plays nothing.

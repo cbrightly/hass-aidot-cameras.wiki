@@ -71,8 +71,8 @@ after the other.
 From **2.50.0**. Home Assistant 2026.12 has two-way audio for cameras as a
 preview feature, and with it a camera's WebRTC live view gets a microphone
 button: what you say plays through the camera's speaker over the session you
-are watching, the way an `aidot.talk` clip does. Releasing the button ends the
-talk.
+are watching, the way an `aidot.talk` clip does. The button is a switch:
+press it to talk, and again to stop.
 
 To get the button:
 
@@ -156,9 +156,11 @@ microphone button, `aidot.talk` and the speaker media player alike. The command
 that opens the camera's speaker could fail to go out, and the talk was still
 reported as started, its audio sent at a speaker that never opened. The command
 is now sent again, and a talk whose command never goes is reported as failed.
-A talk also reaches a camera whose media comes through the library's own
-relay, where it was sent and never heard.
+From **2.51.1** (library 1.5.15) a talk also reaches a camera whose media
+comes through the library's own relay (2.51.0 fixed only half of that), a
+command that failed to leave Home Assistant no longer holds back the ones after
+it, and a talk cancelled while it is starting is stopped.
 
-Both were found by reading the code and tested on loopback; neither fault has
-been seen on a camera. Ordinary talks were played on 2.51.0 through one battery
+These were found by reading the code and tested on loopback; none of the faults
+has been seen on a camera. Ordinary talks were played on 2.51.0 through one battery
 A001513 and the PTZ A001064, and every one started and was heard.

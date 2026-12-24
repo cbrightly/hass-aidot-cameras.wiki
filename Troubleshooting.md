@@ -25,8 +25,8 @@ aiortc runs unchanged on av 17 - so the integration installs normally on HA
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, open the AiDot repository in HACS and use
 **Update information** from its menu first: HACS caches its release list. The
-fix comes with the integration release (currently 2.51.0, which requires
-library `>=1.5.14,<1.6`); restarting alone does not upgrade an installed library.
+fix comes with the integration release (currently 2.51.1, which requires
+library `>=1.5.15,<1.6`); restarting alone does not upgrade an installed library.
 Confirm your HA version under **Settings -> About**.
 
 ## Camera stream won't load in the browser
@@ -370,7 +370,7 @@ to the log as hex. That dump was at INFO, so it reached ordinary log files; it i
 now truncated to a short prefix. If you keep old log files or have shared one for
 support, they may contain it.
 
-## Fixed in 2.47.0 to 2.51.0: update first
+## Fixed in 2.47.0 to 2.51.1: update first
 
 Faults fixed since the 2.46.0 release that have no section of their own. If
 you see one of these, update the integration and restart Home Assistant.
@@ -402,6 +402,9 @@ you see one of these, update the integration and restart Home Assistant.
 | What is said through a battery or PTZ camera plays with a hole in it. (A battery camera can still send a steady tone back to the viewer.) See [Two-way audio](Two-way-audio#battery-and-ptz-cameras-talk-in-one-piece). | 2.50.1 (library 1.5.13) |
 | A talk on a battery or PTZ camera that did not start is reported as started. Found by reading the code; not seen on a camera. See [Two-way audio](Two-way-audio#a-talk-that-did-not-start-is-no-longer-reported-as-started). | 2.51.0 (library 1.5.14) |
 | A packet the library could not read ends a battery or PTZ camera's stream until it is reopened. Two malformed packets could each do it, from any sender on the network that could reach the camera-facing port; such a packet is now dropped. Never seen from a camera. | 2.51.0 (library 1.5.14) |
+| A talk that was cancelled while it was starting plays on, with the camera already being viewed. | 2.51.1 (library 1.5.15) |
+| The integration's own go2rtc runs on its defaults for a moment after `.cache` was cleared and it exited. Found by review; not seen on an install. | 2.51.1 |
+| With one camera in two AiDot accounts, unloading one account's entry removes the other's busy-camera repair. | 2.51.1 |
 
 ## Reading the health line
 
