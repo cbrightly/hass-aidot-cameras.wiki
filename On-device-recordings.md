@@ -57,11 +57,13 @@ that arrived is played for 10 minutes; the next play after that fetches the
 whole recording again, even if Home Assistant restarted in between.
 
 **Night recordings** are often made at a low frame rate, and the camera sends
-them faster than they play, so their fetch is quicker than the clip. The video
-plays at the right speed. Their **sound stops early**, though - about a quarter
-of the way into a typical night clip on the PTZ - because the camera sends no
-more of it to Home Assistant; the AiDot app plays it in full. Night recordings
-on the M3 Pro have not been checked yet.
+their picture faster than it plays and only a quarter of their sound with it.
+From **2.53.0** Home Assistant goes back for the rest, so on the PTZ they play
+with their sound, and the first play takes about as long to fetch as a daytime
+clip's. The first few seconds have no sound, and there are short gaps near the
+end. Before 2.53.0 the sound stopped a quarter of the way in; a clip played then
+keeps that copy for up to 7 days. Night recordings on the M3 Pro have not been
+checked yet.
 
 A battery camera below **20%** charge is not woken to play a recording, and no
 recording is ever fetched in the background.

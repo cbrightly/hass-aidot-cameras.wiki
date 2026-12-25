@@ -25,8 +25,8 @@ aiortc runs unchanged on av 17 - so the integration installs normally on HA
 **If you still see it:** update the AiDot integration in HACS and restart Home
 Assistant. If HACS shows no update, open the AiDot repository in HACS and use
 **Update information** from its menu first: HACS caches its release list. The
-fix comes with the integration release (currently 2.52.0, which requires
-library `>=1.6.0,<1.7`); restarting alone does not upgrade an installed library.
+fix comes with the integration release (currently 2.53.0, which requires
+library `>=1.7.0,<1.8`); restarting alone does not upgrade an installed library.
 Confirm your HA version under **Settings -> About**.
 
 ## Camera stream won't load in the browser
@@ -370,7 +370,7 @@ to the log as hex. That dump was at INFO, so it reached ordinary log files; it i
 now truncated to a short prefix. If you keep old log files or have shared one for
 support, they may contain it.
 
-## Fixed in 2.47.0 to 2.52.0: update first
+## Fixed in 2.47.0 to 2.53.0: update first
 
 Faults fixed since the 2.46.0 release that have no section of their own. If
 you see one of these, update the integration and restart Home Assistant.
@@ -407,6 +407,9 @@ you see one of these, update the integration and restart Home Assistant.
 | With one camera in two AiDot accounts, unloading one account's entry removes the other's busy-camera repair. | 2.51.1 |
 | An M3 Pro (A000088) view stops for a few seconds about every 20 s; the log says "closed its session after 20s" each time. Some of these cameras also offer network addresses that never answer, and the library did not tell them which one it used. | 2.52.0 (library 1.6.0) |
 | After an M3 Pro (A000088) reopens its connection the picture takes 5 s to come back, or a view opened directly on the go2rtc the cameras publish into stays frozen. | 2.52.0 (library 1.6.0) |
+| An L2 battery camera (A001513) on weak Wi-Fi takes 14 s or so to show a picture, or starts with a damaged one. Lost packets were asked for again, but too few at a time and too late. | 2.53.0 (library 1.7.0) |
+| An M3 Pro (A000088) view shows nothing for most of a minute, then works; the log says "ended after 21s with no video". The camera connected and sent nothing. It is asked again after 8 s now. | 2.53.0 (library 1.7.0) |
+| The sound of a night recording off a PTZ camera's card stops a quarter of the way in. | 2.53.0 (library 1.7.0) |
 
 ## Reading the health line
 
