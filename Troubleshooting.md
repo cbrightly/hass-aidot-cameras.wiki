@@ -410,6 +410,8 @@ you see one of these, update the integration and restart Home Assistant.
 | An L2 battery camera (A001513) on weak Wi-Fi takes 14 s or so to show a picture, or starts with a damaged one. Lost packets were asked for again, but too few at a time and too late. | 2.53.0 (library 1.7.0) |
 | An M3 Pro (A000088) view shows nothing for most of a minute, then works; the log says "ended after 21s with no video". The camera connected and sent nothing. It is asked again after 8 s now. | 2.53.0 (library 1.7.0) |
 | The sound of a night recording off a PTZ camera's card stops a quarter of the way in. | 2.53.0 (library 1.7.0) |
+| The picture of a recording off a PTZ or battery camera's card stands still for seconds at a time. | 2.54.0 (library 1.8.0) |
+| A recording off a camera's card shows nothing until all of it has been fetched. | 2.54.0 (library 1.8.0) |
 
 ## Reading the health line
 

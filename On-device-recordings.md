@@ -32,12 +32,14 @@ got, which is nothing when the thumbnail request times out.
 ## Playing a recording
 
 The first time a recording is played it is **fetched off the card**, which
-takes about as long as the clip itself; after that it plays at once, and replays
-cost the camera nothing. The player gets an ordinary video file, so seeking and
-pausing work as for any clip, with the camera's sound. Safari and the iOS/macOS
-app get the camera's HEVC as it is. Other browsers get H.264, which Home
-Assistant converts on the first play in that browser, so that first play takes
-longer on a small machine.
+takes about as long as the clip itself. From **2.54.0** it plays while it is
+being fetched: it starts 10 to 20 seconds after you open it, and you can go back
+to any part that has arrived. (Before that nothing was shown until all of it was
+there.) After that it plays at once, and replays cost the camera nothing: they
+get an ordinary video file, with the camera's sound. Safari and the iOS/macOS app
+get the camera's HEVC as it is. Other browsers get H.264, which Home Assistant
+converts on the first play in that browser. Cast devices, and the clip page in a
+browser that cannot play a clip as it arrives, still wait for the whole file.
 
 While a recording is being fetched it uses the camera's **only video stream**:
 
@@ -60,10 +62,15 @@ whole recording again, even if Home Assistant restarted in between.
 their picture faster than it plays and only a quarter of their sound with it.
 From **2.53.0** Home Assistant goes back for the rest, so on the PTZ they play
 with their sound, and the first play takes about as long to fetch as a daytime
-clip's. The first few seconds have no sound, and there are short gaps near the
-end. Before 2.53.0 the sound stopped a quarter of the way in; a clip played then
+clip's. The first 2 seconds have no sound (a few more before 2.54.0), and there
+are short gaps near the end. Before 2.53.0 the sound stopped a quarter of the way in; a clip played then
 keeps that copy for up to 7 days. Night recordings on the M3 Pro have not been
 checked yet.
+
+Before **2.54.0** the picture of a PTZ or battery camera's recording could stand
+still for up to 4 seconds, several times in the first half minute, as if the
+camera had missed something. It had not: the pictures are on the card. Play the
+recording again after the update and it is fetched afresh.
 
 A battery camera below **20%** charge is not woken to play a recording, and no
 recording is ever fetched in the background.

@@ -25,9 +25,10 @@
   [On-device recordings](On-device-recordings).
 - **On-device recordings play on the PTZ, L2 and M3 Pro only** (integration
   2.38.0 and later), and the first play of each is fetched off the card,
-  taking about the clip's length, with the live view paused meanwhile. Other
-  models list them only. A night recording made at a low frame rate has no
-  sound in its first few seconds and short gaps near its end (before 2.53.0 its
+  taking about the clip's length, with the live view paused meanwhile (from
+  2.54.0 it plays 10 to 20 seconds after you open it, while the rest arrives).
+  Other models list them only. A night recording made at a low frame rate has no
+  sound in its first 2 seconds and short gaps near its end (before 2.53.0 its
   sound stopped about a quarter of the way in).
 - ~~**Some models never report their SD card contents.**~~ **Fixed in library
   1.0.0b34**, which the integration picks up automatically. This was ours, not the camera's. Cameras on the
